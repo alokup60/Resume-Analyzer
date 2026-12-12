@@ -1,109 +1,116 @@
+@import "tailwindcss";
+
+/* Enable manual dark theme using the data-theme attribute */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Typography fallbacks */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow: rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  color-scheme: light;
 
-  --sans: system-ui, "Segoe UI", Roboto, sans-serif;
-  --heading: system-ui, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --font-display-stack: "PP Mori", "Space Grotesk", ui-sans-serif, sans-serif;
+  --font-body-stack: "Inter Display", "Inter", ui-sans-serif, sans-serif;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* Light theme */
+  --app-canvas: #ffffff;
+  --app-surface: #ffffff;
+  --app-surface-raised: #ffffff;
+  --app-surface-warm: #fff8ef;
+  --app-surface-subtle: #f7f2ea;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  --brand-accent: #e7891b;
+  --brand-accent-hover: #d97912;
+  --brand-accent-soft: #fff0d8;
+  --primary-action: #28170d;
+
+  --text-primary: #28170d;
+  --text-secondary: #6f5a4a;
+  --text-muted: #7a6a5e;
+  --text-link: #8a4700;
+
+  --border-default: #e5d8ca;
+  --focus-ring: #8a4700;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+/* Dark theme */
+:root[data-theme="dark"] {
+  color-scheme: dark;
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+  --app-canvas: #191512;
+  --app-surface: #241e19;
+  --app-surface-raised: #302720;
+  --app-surface-warm: #241e19;
+  --app-surface-subtle: #302720;
+
+  --brand-accent: #f0a33b;
+  --brand-accent-hover: #f0a33b;
+  --brand-accent-soft: #493016;
+  --primary-action: #f0a33b;
+
+  --text-primary: #fff8ef;
+  --text-secondary: #d9cabb;
+  --text-muted: #b8a995;
+  --text-link: #f0a33b;
+
+  --border-default: #8a7866;
+  --focus-ring: #f0a33b;
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+/* Connect CSS variables to Tailwind utility classes */
+@theme inline {
+  --font-display: var(--font-display-stack);
+  --font-sans: var(--font-body-stack);
+
+  --color-canvas: var(--app-canvas);
+  --color-surface: var(--app-surface);
+  --color-surface-raised: var(--app-surface-raised);
+  --color-surface-warm: var(--app-surface-warm);
+  --color-surface-subtle: var(--app-surface-subtle);
+
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-hover: var(--brand-accent-hover);
+  --color-brand-accent-soft: var(--brand-accent-soft);
+  --color-primary-action: var(--primary-action);
+
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-link: var(--text-link);
+
+  --color-border: var(--border-default);
+  --color-focus: var(--focus-ring);
+}
+
+/* Global application styles */
+* {
   box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
 }
 
 body {
   margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: var(--app-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-body-stack);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+button,
+input,
+textarea,
+select {
+  font: inherit;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }

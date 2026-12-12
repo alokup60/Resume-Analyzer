@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.vite/
+
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+
+.env
+.env.*

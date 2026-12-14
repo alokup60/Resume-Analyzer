@@ -3,14 +3,21 @@ import { describe, expect, it } from "vitest";
 import App from "../../src/App.tsx";
 
 describe("App", () => {
-  it("renders the landing heading, summary, and primary CTA", () => {
+  it("renders navbar, landing hero CTA, and footer", () => {
     render(<App />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Resume Analyzer" })).toBeInTheDocument();
-    expect(screen.getByText("Understand your resume and identify skill gaps.")).toBeInTheDocument();
+    expect(screen.getByRole("banner")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: /evidence-backed resume analysis that lands you tech jobs/i,
+      }),
+    ).toBeInTheDocument();
 
-    const ctaButton = screen.getByRole("button", { name: "Start Analysis" });
-    expect(ctaButton).toBeEnabled();
-    expect(ctaButton).toHaveClass("bg-brand-primary", "text-white");
+    const primaryCta = screen.getByRole("link", { name: /analyze resume/i });
+    expect(primaryCta).toHaveAttribute("href", "#get-started");
+    expect(primaryCta).toHaveClass("bg-brand-primary", "text-white");
+
+    expect(screen.getByRole("contentinfo")).toBeInTheDocument();
   });
 });

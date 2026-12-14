@@ -30,6 +30,7 @@ This documentation explains the purpose of the frontend folders, application lay
 | `validation/` | Runtime validation with Zod |
 | `tooling/` | Vite, TypeScript, ESLint, Prettier, pnpm, and common commands |
 | `testing/` | Frontend testing strategy and current test setup status |
+| `interview-preparation/` | Interview Q&As, architecture trade-offs, and implementation walkthroughs |
 | `integration/` | Frontend/backend integration contract |
 | `decisions/` | Recorded frontend architecture decisions and pending decisions |
 | `status/` | What exists now versus what is only planned |

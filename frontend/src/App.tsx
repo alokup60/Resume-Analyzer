@@ -1,20 +1,19 @@
 import "./App.css";
+import { Footer } from "./components/layout/Footer.tsx";
+import { Navbar } from "./components/layout/Navbar.tsx";
+import { ScrollToTopButton } from "./components/layout/ScrollToTopButton.tsx";
+import { LandingPage } from "./features/landing/LandingPage.tsx";
 
 function App() {
   return (
-    <>
-      <main className="min-h-screen bg-canvas text-primary">
-        <section className="rounded-xl border border-border-subtle bg-surface p-6">
-          <h1 className="font-display text-2xl">Resume Analyzer</h1>
-
-          <p className="text-secondary">Understand your resume and identify skill gaps.</p>
-
-          <button className="rounded-lg bg-brand-primary px-5 py-3 text-white dark:bg-brand-accent dark:text-ink">
-            Start Analysis
-          </button>
-        </section>
+    <div className="flex min-h-screen flex-col bg-canvas text-primary">
+      <Navbar />
+      <main className="w-full flex-1">
+        <LandingPage />
       </main>
-    </>
+      <Footer />
+      <ScrollToTopButton />
+    </div>
   );
 }
 

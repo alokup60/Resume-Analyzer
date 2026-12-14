@@ -72,7 +72,7 @@
   --text-muted: #a5b7c7;
   --text-link: #75c2ff;
 
-  --border-subtle: #6f879a;
+  --border-subtle: #233c54;
   --border-control: #6f879a;
   --focus-indicator: #75c2ff;
 
@@ -185,4 +185,44 @@ select {
 :focus-visible {
   outline: 2px solid var(--focus-indicator);
   outline-offset: 2px;
+}
+
+@keyframes float-gentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes float-gentle-reverse {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(8px);
+  }
+}
+
+.animate-float-slow {
+  animation: float-gentle 8s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: float-gentle 6s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: float-gentle-reverse 7s ease-in-out 0.8s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float,
+  .animate-float-delayed {
+    animation: none;
+  }
 }

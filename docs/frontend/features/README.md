@@ -15,6 +15,7 @@ The frontend feature modules reflect the approved product capabilities and infor
 | `targetRoles/` | Select and manage the role to analyze against | Scaffolded |
 | `analyses/` | Analysis flow, score presentation, skill-gap results, history | Scaffolded |
 | `roadmaps/` | Learning roadmap generation, editing, and progress | Scaffolded |
+| `landing/` | Public landing page, layout shell, theme hook, and SEO | Implemented |
 
 ## Suggested module convention
 

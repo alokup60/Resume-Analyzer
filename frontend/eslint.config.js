@@ -21,6 +21,15 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    files: ["vitest.config.ts", "playwright.config.ts", "tests/e2e/**/*.ts"],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+      },
+    },
+  },
   eslintConfigPrettier,
   {
     files: ["src/**/*.{ts,tsx,js,jsx}"],

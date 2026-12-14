@@ -3,7 +3,7 @@ import "./App.css";
 function App() {
   return (
     <>
-      <div className="min-h-screen bg-canvas text-primary">
+      <main className="min-h-screen bg-canvas text-primary">
         <section className="rounded-xl border border-border-subtle bg-surface p-6">
           <h1 className="font-display text-2xl">Resume Analyzer</h1>
 
@@ -13,7 +13,7 @@ function App() {
             Start Analysis
           </button>
         </section>
-      </div>
+      </main>
     </>
   );
 }

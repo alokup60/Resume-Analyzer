@@ -1,21 +1,27 @@
 # Frontend Testing Strategy
 
-**Status:** Testing strategy documented; frontend test runner and automated component tests are not yet confirmed as installed.
+**Status:** Unit/component testing (Vitest + React Testing Library) and browser accessibility testing (Playwright + `@axe-core/playwright`) are configured.
 
-## Current state
+## Current setup
 
-A `tests/` folder exists in the frontend scaffold, but that alone does not mean a test framework is configured. The frontend has passed lint/typecheck/build quality gates; this is not a substitute for behavioral tests.
+- **Unit and component tests**: `vitest` (`jsdom` + `@testing-library/react` + `@testing-library/jest-dom`) configured in `frontend/vitest.config.ts`, with tests under `frontend/tests/unit/`.
+- **Browser and accessibility tests**: `@playwright/test` + `@axe-core/playwright` configured in `frontend/playwright.config.ts`, with light/dark WCAG 2.2 AA contrast and keyboard focus checks under `frontend/tests/e2e/`.
+- **Typechecking**: `frontend/tsconfig.test.json` checks `src/`, `tests/`, `vitest.config.ts`, and `playwright.config.ts`.
 
-## Testing layers to introduce
+## Commands
 
-1. Unit tests for pure helpers and feature logic.
-2. Component tests for user-visible behavior and accessibility.
-3. Integration tests for forms, routes, state, and API service boundaries.
-4. End-to-end tests for critical user journeys when the app has meaningful screens.
+Run from the repository root:
 
-## Candidate approach
+```powershell
+# Run unit/component tests
+pnpm --filter @resume-analyzer/frontend test
 
-Select a React-compatible test runner and DOM testing utilities when the frontend testing milestone begins. Keep the selected versions compatible with the actual installed React, Vite, and TypeScript versions.
+# Run Playwright + axe browser accessibility tests
+pnpm --filter @resume-analyzer/frontend test:e2e
+
+# Run formatting, lint, typechecks (app + tests), Vitest, and Vite build
+pnpm --filter @resume-analyzer/frontend check
+```
 
 ## Initial test priorities
 

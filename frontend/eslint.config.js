@@ -5,6 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 import { defineConfig, globalIgnores } from "eslint/config";
 import eslintConfigPrettier from "eslint-config-prettier/flat";
+import brandColorPlugin from "./eslint-rules/no-unsafe-brand-colors.mjs";
 
 export default defineConfig([
   globalIgnores(["dist"]),
@@ -21,4 +22,13 @@ export default defineConfig([
     },
   },
   eslintConfigPrettier,
+  {
+    files: ["src/**/*.{ts,tsx,js,jsx}"],
+    plugins: {
+      "resume-analyzer": brandColorPlugin,
+    },
+    rules: {
+      "resume-analyzer/no-unsafe-brand-colors": "error",
+    },
+  },
 ]);

@@ -56,4 +56,4 @@ These are **integration assets**, not an automatic modification of the user's lo
 
 ## Not yet finalized
 
-Status/success/warning/error palettes, exact chart series colours, illustration colours, gradients, and logo artwork need separate review. Do not infer these values from the brand blue or mint.
+Exact chart series colours, illustration colours, gradients, and logo artwork need separate review. Semantic status colours (`success`, `warning`, `error`, `info`, `pending`) are finalized in [Semantic status colours](colors/semantic-status-colors.md).

@@ -1,86 +1,157 @@
 @import "tailwindcss";
 
-/* Enable manual dark theme using the data-theme attribute */
+/* Manual dark theme: set data-theme="dark" on <html>. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Typography fallbacks */
 :root {
   color-scheme: light;
 
   --font-display-stack: "PP Mori", "Space Grotesk", ui-sans-serif, sans-serif;
   --font-body-stack: "Inter Display", "Inter", ui-sans-serif, sans-serif;
 
-  /* Light theme */
-  --app-canvas: #ffffff;
-  --app-surface: #ffffff;
-  --app-surface-raised: #ffffff;
-  --app-surface-warm: #fff8ef;
-  --app-surface-subtle: #f7f2ea;
+  /* Brand identity */
+  --brand-primary: #106ebe;
+  --brand-accent: #0ffcbe;
+  --brand-deep: #0b385b;
+  --ink-on-accent: #102a43;
 
-  --brand-accent: #e7891b;
-  --brand-accent-hover: #d97912;
-  --brand-accent-soft: #fff0d8;
-  --primary-action: #28170d;
+  /* Light theme surfaces */
+  --surface-canvas: #f6fafd;
+  --surface-default: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-subtle: #d9f8ef;
 
-  --text-primary: #28170d;
-  --text-secondary: #6f5a4a;
-  --text-muted: #7a6a5e;
-  --text-link: #8a4700;
+  /* Light theme text */
+  --text-primary: #102a43;
+  --text-secondary: #42596b;
+  --text-muted: #526a7c;
+  --text-link: #106ebe;
 
-  --border-default: #e5d8ca;
-  --focus-ring: #8a4700;
+  /* Light theme boundaries and focus */
+  --border-subtle: #dce7ef;
+  --border-control: #718697;
+  --focus-indicator: #106ebe;
+
+  /* Semantic status (light theme) */
+  --status-success: #15803d;
+  --status-success-bg: #ecfdf3;
+  --status-success-text: #115e32;
+  --status-success-border: #15803d;
+
+  --status-warning: #b45309;
+  --status-warning-bg: #fffbeb;
+  --status-warning-text: #78350f;
+  --status-warning-border: #b45309;
+
+  --status-error: #c81e1e;
+  --status-error-bg: #fef2f2;
+  --status-error-text: #991b1b;
+  --status-error-border: #c81e1e;
+
+  --status-info: #0369a1;
+  --status-info-bg: #f0f9ff;
+  --status-info-text: #0c4a6e;
+  --status-info-border: #0369a1;
+
+  --status-pending: #5a6b7e;
+  --status-pending-bg: #f1f5f9;
+  --status-pending-text: #334155;
+  --status-pending-border: #5a6b7e;
 }
 
-/* Dark theme */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --app-canvas: #191512;
-  --app-surface: #241e19;
-  --app-surface-raised: #302720;
-  --app-surface-warm: #241e19;
-  --app-surface-subtle: #302720;
+  --surface-canvas: #0b1724;
+  --surface-default: #122638;
+  --surface-raised: #1a3449;
+  --surface-subtle: #1a3449;
 
-  --brand-accent: #f0a33b;
-  --brand-accent-hover: #f0a33b;
-  --brand-accent-soft: #493016;
-  --primary-action: #f0a33b;
+  --text-primary: #f4f8fc;
+  --text-secondary: #c3d2e0;
+  --text-muted: #a5b7c7;
+  --text-link: #75c2ff;
 
-  --text-primary: #fff8ef;
-  --text-secondary: #d9cabb;
-  --text-muted: #b8a995;
-  --text-link: #f0a33b;
+  --border-subtle: #6f879a;
+  --border-control: #6f879a;
+  --focus-indicator: #75c2ff;
 
-  --border-default: #8a7866;
-  --focus-ring: #f0a33b;
+  /* Semantic status (dark theme) */
+  --status-success: #34d399;
+  --status-success-bg: #0f2e22;
+  --status-success-text: #bbf7d0;
+  --status-success-border: #34d399;
+
+  --status-warning: #fbbf24;
+  --status-warning-bg: #2e220b;
+  --status-warning-text: #fde68a;
+  --status-warning-border: #fbbf24;
+
+  --status-error: #f87171;
+  --status-error-bg: #33151b;
+  --status-error-text: #fecaca;
+  --status-error-border: #f87171;
+
+  --status-info: #38bdf8;
+  --status-info-bg: #102b42;
+  --status-info-text: #bae6fd;
+  --status-info-border: #38bdf8;
+
+  --status-pending: #94a3b8;
+  --status-pending-bg: #1e293b;
+  --status-pending-text: #e2e8f0;
+  --status-pending-border: #94a3b8;
 }
 
-/* Connect CSS variables to Tailwind utility classes */
 @theme inline {
   --font-display: var(--font-display-stack);
   --font-sans: var(--font-body-stack);
 
-  --color-canvas: var(--app-canvas);
-  --color-surface: var(--app-surface);
-  --color-surface-raised: var(--app-surface-raised);
-  --color-surface-warm: var(--app-surface-warm);
-  --color-surface-subtle: var(--app-surface-subtle);
-
+  --color-brand-primary: var(--brand-primary);
   --color-brand-accent: var(--brand-accent);
-  --color-brand-accent-hover: var(--brand-accent-hover);
-  --color-brand-accent-soft: var(--brand-accent-soft);
-  --color-primary-action: var(--primary-action);
+  --color-brand-deep: var(--brand-deep);
+
+  --color-canvas: var(--surface-canvas);
+  --color-surface: var(--surface-default);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-subtle: var(--surface-subtle);
 
   --color-primary: var(--text-primary);
   --color-secondary: var(--text-secondary);
   --color-muted: var(--text-muted);
   --color-link: var(--text-link);
+  --color-ink: var(--ink-on-accent);
 
-  --color-border: var(--border-default);
-  --color-focus: var(--focus-ring);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-control: var(--border-control);
+  --color-focus-indicator: var(--focus-indicator);
+
+  --color-status-success: var(--status-success);
+  --color-status-success-bg: var(--status-success-bg);
+  --color-status-success-text: var(--status-success-text);
+  --color-status-success-border: var(--status-success-border);
+
+  --color-status-warning: var(--status-warning);
+  --color-status-warning-bg: var(--status-warning-bg);
+  --color-status-warning-text: var(--status-warning-text);
+  --color-status-warning-border: var(--status-warning-border);
+
+  --color-status-error: var(--status-error);
+  --color-status-error-bg: var(--status-error-bg);
+  --color-status-error-text: var(--status-error-text);
+  --color-status-error-border: var(--status-error-border);
+
+  --color-status-info: var(--status-info);
+  --color-status-info-bg: var(--status-info-bg);
+  --color-status-info-text: var(--status-info-text);
+  --color-status-info-border: var(--status-info-border);
+
+  --color-status-pending: var(--status-pending);
+  --color-status-pending-bg: var(--status-pending-bg);
+  --color-status-pending-text: var(--status-pending-text);
+  --color-status-pending-border: var(--status-pending-border);
 }
 
-/* Global application styles */
 * {
   box-sizing: border-box;
 }
@@ -92,15 +163,16 @@ body,
 }
 
 body {
-  margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background-color: var(--app-canvas);
+  margin: 0;
+  background: var(--surface-canvas);
   color: var(--text-primary);
   font-family: var(--font-body-stack);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 button,
@@ -111,6 +183,6 @@ select {
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid var(--focus-indicator);
   outline-offset: 2px;
 }

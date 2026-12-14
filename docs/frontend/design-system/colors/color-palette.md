@@ -51,6 +51,10 @@ All application UI should consume semantic CSS variables or Tailwind utilities g
 | `#0FFCBE` | `#FFFFFF` | Prohibited (1.34:1) |
 | `#106EBE` | `#0FFCBE` | Do not use for normal text (3.93:1) |
 
+## Semantic status colours
+
+Semantic status tokens (`status-success`, `status-warning`, `status-error`, `status-info`, and `status-pending`, each with `-bg`, `-text`, and `-border` variants) are defined in [Semantic status colours](semantic-status-colors.md) and `frontend/src/index.css`.
+
 ## Not defined yet
 
-Do not invent values for success, warning, error, informational, chart-series, heatmap, or skill-category colours. Define and test them in a separate semantic palette decision before implementation.
+Do not invent values for chart-series, heatmap, or skill-category colours. Define and test them in a separate palette decision before implementation.

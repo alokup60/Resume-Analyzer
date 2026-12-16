@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { ChevronRight, Menu, Moon, Sun, X } from "lucide-react";
 import { useTheme } from "../../hooks/useTheme.ts";
 import { BrandMark } from "./BrandMark.tsx";
 
@@ -20,6 +20,8 @@ export interface NavbarProps {
   activeHref?: string;
   signInHref?: string;
   getStartedHref?: string;
+  onSignInClick?: () => void;
+  onGetStartedClick?: () => void;
 }
 
 /**
@@ -30,6 +32,8 @@ export function Navbar({
   activeHref,
   signInHref = "#signin",
   getStartedHref = "#get-started",
+  onSignInClick,
+  onGetStartedClick,
 }: NavbarProps) {
   const { theme, toggleTheme } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -82,6 +86,12 @@ export function Navbar({
           <div className="hidden items-center gap-4 md:flex">
             <a
               href={signInHref}
+              onClick={(e) => {
+                if (onSignInClick) {
+                  e.preventDefault();
+                  onSignInClick();
+                }
+              }}
               className="rounded-lg px-2 py-2 text-sm font-semibold text-primary transition-colors hover:text-link"
             >
               Sign in
@@ -89,6 +99,12 @@ export function Navbar({
 
             <a
               href={getStartedHref}
+              onClick={(e) => {
+                if (onGetStartedClick) {
+                  e.preventDefault();
+                  onGetStartedClick();
+                }
+              }}
               className="inline-flex items-center justify-center rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-95 dark:bg-brand-accent dark:text-ink"
             >
               Get started
@@ -116,9 +132,9 @@ export function Navbar({
         <nav
           id="mobile-primary-nav"
           aria-label="Mobile navigation"
-          className="border-t border-border-subtle bg-surface px-4 py-4 md:hidden"
+          className="border-t border-border-subtle bg-surface/95 px-4 pt-3 pb-5 shadow-lg backdrop-blur-md md:hidden"
         >
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1">
             {navItems.map((item) => {
               const isActive = activeHref === item.href;
               return (
@@ -129,28 +145,44 @@ export function Navbar({
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={
                     isActive
-                      ? "rounded-lg border-l-4 border-brand-primary bg-surface-subtle px-3 py-2 text-sm font-semibold text-ink dark:border-brand-accent dark:text-primary"
-                      : "rounded-lg px-3 py-2 text-sm font-medium text-secondary hover:bg-surface-raised hover:text-primary"
+                      ? "flex items-center justify-between rounded-xl bg-surface-subtle px-3.5 py-2.5 text-sm font-semibold text-brand-primary dark:text-primary"
+                      : "flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-secondary transition-colors hover:bg-surface-raised hover:text-primary"
                   }
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  <ChevronRight
+                    className="size-4 opacity-50"
+                    aria-hidden="true"
+                  />
                 </a>
               );
             })}
           </div>
 
-          <div className="mt-4 flex flex-col gap-2 border-t border-border-subtle pt-4">
+          <div className="mt-4 grid grid-cols-2 gap-3 border-t border-border-subtle pt-4">
             <a
               href={signInHref}
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="rounded-lg border border-border-control bg-surface px-4 py-2.5 text-center text-sm font-semibold text-primary"
+              onClick={(e) => {
+                setIsMobileMenuOpen(false);
+                if (onSignInClick) {
+                  e.preventDefault();
+                  onSignInClick();
+                }
+              }}
+              className="inline-flex items-center justify-center rounded-xl border border-border-control bg-surface px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-surface-raised"
             >
               Sign in
             </a>
             <a
               href={getStartedHref}
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="rounded-xl bg-brand-primary px-4 py-2.5 text-center text-sm font-semibold text-white dark:bg-brand-accent dark:text-ink"
+              onClick={(e) => {
+                setIsMobileMenuOpen(false);
+                if (onGetStartedClick) {
+                  e.preventDefault();
+                  onGetStartedClick();
+                }
+              }}
+              className="inline-flex items-center justify-center rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-opacity hover:opacity-95 dark:bg-brand-accent dark:text-ink"
             >
               Get started
             </a>

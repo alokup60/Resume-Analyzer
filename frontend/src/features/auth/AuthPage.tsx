@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, HelpCircle, Sparkles } from "lucide-react";
 import { SignInForm } from "./SignInForm.tsx";
 import { SignUpForm } from "./SignUpForm.tsx";
@@ -18,12 +18,37 @@ export function AuthPage({
 }: AuthPageProps) {
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [showHelp, setShowHelp] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(min-width: 1024px)").matches
+      : false,
+  );
   const isSignIn = mode === "signin";
 
-  return (
-    <div className="min-h-screen bg-canvas text-primary">
-      {/* ================= MOBILE DESIGN (Image 1) ================= */}
-      <div className="relative flex min-h-screen flex-col justify-between overflow-hidden px-5 py-6 lg:hidden">
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  const formContent = isSignIn ? (
+    <SignInForm
+      onSwitchToSignUp={() => setMode("signup")}
+      onSuccess={() => onAuthSuccess?.()}
+    />
+  ) : (
+    <SignUpForm
+      onSwitchToSignIn={() => setMode("signin")}
+      onSuccess={() => onAuthSuccess?.()}
+    />
+  );
+
+  if (!isDesktop) {
+    return (
+      <div className="min-h-screen bg-canvas text-primary">
+        {/* ================= MOBILE DESIGN (Image 1) ================= */}
+        <div className="relative flex min-h-screen flex-col justify-between overflow-hidden px-5 py-6">
         {/* Soft themed ambient glow */}
         <div
           aria-hidden="true"
@@ -90,24 +115,19 @@ export function AuthPage({
             </p>
           </div>
 
-          {isSignIn ? (
-            <SignInForm
-              onSwitchToSignUp={() => setMode("signup")}
-              onSubmit={() => onAuthSuccess?.()}
-            />
-          ) : (
-            <SignUpForm
-              onSwitchToSignIn={() => setMode("signin")}
-              onSubmit={() => onAuthSuccess?.()}
-            />
-          )}
+          {formContent}
         </div>
 
         <div className="h-2" aria-hidden="true" />
       </div>
+    </div>
+    );
+  }
 
+  return (
+    <div className="min-h-screen bg-canvas text-primary">
       {/* ================= DESKTOP DESIGN (Image 2) ================= */}
-      <div className="hidden min-h-screen lg:grid lg:grid-cols-2">
+      <div className="grid min-h-screen grid-cols-2">
         {/* Left: Form Panel */}
         <div className="flex flex-col justify-between bg-surface px-12 py-10">
           <div className="flex items-center gap-2.5">
@@ -131,11 +151,7 @@ export function AuthPage({
               </p>
             </div>
 
-            {isSignIn ? (
-              <SignInForm onSwitchToSignUp={() => setMode("signup")} />
-            ) : (
-              <SignUpForm onSwitchToSignIn={() => setMode("signin")} />
-            )}
+            {formContent}
           </div>
 
           <p className="text-xs text-muted">

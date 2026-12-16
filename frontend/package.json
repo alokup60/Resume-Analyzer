@@ -19,6 +19,7 @@
     "check": "prettier --check . && eslint . --max-warnings 0 && tsc -b --pretty false && tsc --noEmit -p tsconfig.test.json && vitest run && vite build"
   },
   "dependencies": {
+    "@react-oauth/google": "^0.13.5",
     "@tailwindcss/vite": "^4",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",

@@ -20,8 +20,10 @@ export interface NavbarProps {
   activeHref?: string;
   signInHref?: string;
   getStartedHref?: string;
+  isAuthenticated?: boolean;
   onSignInClick?: () => void;
   onGetStartedClick?: () => void;
+  onDashboardClick?: () => void;
 }
 
 /**
@@ -32,8 +34,10 @@ export function Navbar({
   activeHref,
   signInHref = "#signin",
   getStartedHref = "#get-started",
+  isAuthenticated = false,
   onSignInClick,
   onGetStartedClick,
+  onDashboardClick,
 }: NavbarProps) {
   const { theme, toggleTheme } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -84,31 +88,48 @@ export function Navbar({
           </button>
 
           <div className="hidden items-center gap-4 md:flex">
-            <a
-              href={signInHref}
-              onClick={(e) => {
-                if (onSignInClick) {
-                  e.preventDefault();
-                  onSignInClick();
-                }
-              }}
-              className="rounded-lg px-2 py-2 text-sm font-semibold text-primary transition-colors hover:text-link"
-            >
-              Sign in
-            </a>
+            {isAuthenticated ? (
+              <a
+                href="/dashboard"
+                onClick={(e) => {
+                  if (onDashboardClick) {
+                    e.preventDefault();
+                    onDashboardClick();
+                  }
+                }}
+                className="inline-flex items-center justify-center rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-95 dark:bg-brand-accent dark:text-ink"
+              >
+                Dashboard
+              </a>
+            ) : (
+              <>
+                <a
+                  href={signInHref}
+                  onClick={(e) => {
+                    if (onSignInClick) {
+                      e.preventDefault();
+                      onSignInClick();
+                    }
+                  }}
+                  className="rounded-lg px-2 py-2 text-sm font-semibold text-primary transition-colors hover:text-link"
+                >
+                  Sign in
+                </a>
 
-            <a
-              href={getStartedHref}
-              onClick={(e) => {
-                if (onGetStartedClick) {
-                  e.preventDefault();
-                  onGetStartedClick();
-                }
-              }}
-              className="inline-flex items-center justify-center rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-95 dark:bg-brand-accent dark:text-ink"
-            >
-              Get started
-            </a>
+                <a
+                  href={getStartedHref}
+                  onClick={(e) => {
+                    if (onGetStartedClick) {
+                      e.preventDefault();
+                      onGetStartedClick();
+                    }
+                  }}
+                  className="inline-flex items-center justify-center rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-95 dark:bg-brand-accent dark:text-ink"
+                >
+                  Get started
+                </a>
+              </>
+            )}
           </div>
 
           <button
@@ -159,34 +180,52 @@ export function Navbar({
             })}
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-3 border-t border-border-subtle pt-4">
-            <a
-              href={signInHref}
-              onClick={(e) => {
-                setIsMobileMenuOpen(false);
-                if (onSignInClick) {
-                  e.preventDefault();
-                  onSignInClick();
-                }
-              }}
-              className="inline-flex items-center justify-center rounded-xl border border-border-control bg-surface px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-surface-raised"
-            >
-              Sign in
-            </a>
-            <a
-              href={getStartedHref}
-              onClick={(e) => {
-                setIsMobileMenuOpen(false);
-                if (onGetStartedClick) {
-                  e.preventDefault();
-                  onGetStartedClick();
-                }
-              }}
-              className="inline-flex items-center justify-center rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-opacity hover:opacity-95 dark:bg-brand-accent dark:text-ink"
-            >
-              Get started
-            </a>
-          </div>
+          {isAuthenticated ? (
+            <div className="mt-4 border-t border-border-subtle pt-4">
+              <a
+                href="/dashboard"
+                onClick={(e) => {
+                  setIsMobileMenuOpen(false);
+                  if (onDashboardClick) {
+                    e.preventDefault();
+                    onDashboardClick();
+                  }
+                }}
+                className="flex w-full items-center justify-center rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white dark:bg-brand-accent dark:text-ink"
+              >
+                Dashboard
+              </a>
+            </div>
+          ) : (
+            <div className="mt-4 grid grid-cols-2 gap-3 border-t border-border-subtle pt-4">
+              <a
+                href={signInHref}
+                onClick={(e) => {
+                  setIsMobileMenuOpen(false);
+                  if (onSignInClick) {
+                    e.preventDefault();
+                    onSignInClick();
+                  }
+                }}
+                className="inline-flex items-center justify-center rounded-xl border border-border-control bg-surface px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-surface-raised"
+              >
+                Sign in
+              </a>
+              <a
+                href={getStartedHref}
+                onClick={(e) => {
+                  setIsMobileMenuOpen(false);
+                  if (onGetStartedClick) {
+                    e.preventDefault();
+                    onGetStartedClick();
+                  }
+                }}
+                className="inline-flex items-center justify-center rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-opacity hover:opacity-95 dark:bg-brand-accent dark:text-ink"
+              >
+                Get started
+              </a>
+            </div>
+          )}
         </nav>
       ) : null}
     </header>

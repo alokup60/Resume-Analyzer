@@ -16,6 +16,21 @@ const envSchema = z.object({
       (value) => value.startsWith("mongodb://") || value.startsWith("mongodb+srv://"),
       "MONGODB_URI must be a valid MongoDB connection URI",
     ),
+
+  JWT_SECRET: z.string().trim().min(16).default("dev-secret-change-in-production"),
+
+  JWT_EXPIRES_IN: z.string().trim().default("7d"),
+
+  GOOGLE_CLIENT_ID: z.string().trim().optional(),
+
+  RESEND_API_KEY: z.string().trim().optional(),
+
+  RESEND_FROM_EMAIL: z
+    .string()
+    .trim()
+    .default("Resume Analyzer <onboarding@resend.dev>"),
+
+  CLIENT_ORIGIN: z.string().trim().default("http://localhost:5173"),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

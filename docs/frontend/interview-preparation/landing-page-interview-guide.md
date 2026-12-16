@@ -135,3 +135,27 @@
    - *Answer:* Vitest runs in `jsdom`, which does not compute real CSS rules, Tailwind v4 variables, layout geometry, or rendered foreground/background contrast ratios. Playwright launches real Chromium against the built `vite preview` bundle so `@axe-core/playwright` audits actual computed styles and keyboard tabbing in both themes.
 3. **"Why wrap the tilted hero preview cards inside an outer element before applying `animate-float`?"**
    - *Answer:* Both Tailwind's `rotate-3` and `@keyframes` `translateY` act on CSS transforms; placing rotation on the outer wrapper and `translateY` animation on the inner card keeps tilt and vertical floating independent without overwriting each other, while `@media (prefers-reduced-motion: reduce)` disables the animation for motion-sensitive users.
+4. **"Why did you build a custom ESLint rule (`no-unsafe-brand-colors`) instead of relying on code review?"**
+   - *Answer:* Code review is manual and easy to miss. Static ESLint enforcement catches `text-brand-accent` (mint text with low contrast on light backgrounds) and hardcoded hex literals (`bg-[#...]`) immediately in the editor and CI.
+5. **"Why use CSS custom properties with Tailwind v4 `@theme inline` instead of `tailwind.config.js`?"**
+   - *Answer:* Tailwind v4 is CSS-first; `@theme inline` maps CSS variables directly to utility classes (`bg-surface`, `text-primary`), so toggling `data-theme="dark"` on `<html>` updates the entire UI in CSS without JavaScript re-renders.
+6. **"How do you ensure the FAQ accordion is accessible to screen readers and keyboard users?"**
+   - *Answer:* Each trigger is a native `<button>` with `aria-expanded` and `aria-controls` pointing to a `role="region"` panel, supporting `Enter`/`Space` and `Tab` navigation out of the box.
+7. **"Why use an inline SVG for `CreatorSection` instead of a PNG or external image URL?"**
+   - *Answer:* An inline SVG uses our CSS variables (`var(--brand-primary)`, `var(--surface-default)`), so it adapts automatically to dark mode, has zero network latency, and never breaks offline.
+8. **"How did you verify WCAG 2.2 AA contrast in both light and dark modes?"**
+   - *Answer:* We ran `@axe-core/playwright` in real Chromium against the built `vite preview` bundle in both light and dark themes, achieving 0 accessibility violations.
+9. **"Why use `vitest` + `jsdom` for unit tests if `jsdom` doesn't compute CSS?"**
+   - *Answer:* `vitest` + React Testing Library gives fast feedback on component logic, state transitions (like FAQ toggling and theme switching), and DOM semantics, while Playwright handles real browser rendering and contrast.
+10. **"How does `ScrollToTopButton` avoid unnecessary re-renders on every scroll pixel?"**
+    - *Answer:* It only updates React state when crossing the `300px` threshold (`prev !== next`), rather than storing raw `window.scrollY` in state.
+11. **"Why did you include `SoftwareApplication` JSON-LD and Open Graph tags in `index.html`?"**
+    - *Answer:* JSON-LD gives search engines structured metadata about the app, while Open Graph and Twitter Card tags ensure rich link previews when shared on LinkedIn, X, or Slack.
+12. **"Why keep `Navbar` links as `<a href="#features">` for sections, while wiring `Sign in` / `Get started` to `App.tsx`?"**
+    - *Answer:* Hash links (`#features`, `#faq`) give native smooth scrolling to landing sections, while `onSignInClick` / `onGetStartedClick` (with `e.preventDefault()`) let our SPA router transition to `/login` or `/signup` without a full page reload.
+13. **"How does the mobile `Navbar` drawer handle accessibility?"**
+    - *Answer:* The toggle button uses `aria-expanded` and `aria-controls="mobile-primary-nav"`, and clicking any nav link or CTA automatically closes the drawer.
+14. **"What would you change if the landing page needed multi-language (i18n) support?"**
+    - *Answer:* Extract all static copy into locale JSON files (e.g., `react-i18next`), keep the design tokens and layout components unchanged, and update `html[lang]` dynamically.
+15. **"How would you optimize the landing page further for Core Web Vitals (LCP/CLS)?"**
+    - *Answer:* Preload critical display fonts, keep above-the-fold hero elements free of layout-shifting async data, and lazy-load below-the-fold sections or heavy modals if added later.

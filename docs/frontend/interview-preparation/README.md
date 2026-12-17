@@ -6,6 +6,9 @@ Technical walkthroughs, architectural trade-offs, and interviewer Q&A guides for
 
 - [Landing page implementation & interview guide](landing-page-interview-guide.md) — covers the public landing page, layout shell, `useTheme` hook (`localStorage` vs Redux), Blue + Mint + semantic status tokens, custom ESLint guardrail, SEO, and Vitest + Playwright/axe testing.
 - [Landing page interview Q&A (PDF, Sections 2–5)](landing-page-interview-qa.pdf) — printable PDF containing only the 30-second summary, Q&As, trade-off cheat sheet, and follow-up questions.
+- [Auth system deep-dive guide](auth-system-deep-dive.md) ([PDF](pdf/auth-system-deep-dive.pdf)) — covers modal/session auth architecture, verification, password reset, Google OAuth, and backend integration patterns.
+- [Auth & protected routes Q&A](auth-and-protected-routes-qa.md) ([PDF](pdf/auth-and-protected-routes-qa.pdf)) — focused Q&A reference on authentication state and route protection.
+- [Workspace shell, dashboard & protected routes guide](workspace-and-dashboard-interview-guide.md) ([PDF](pdf/workspace-and-dashboard-interview-guide.pdf)) — covers the layout-first workflow (`WorkspaceLayout`, `Breadcrumb`, `WorkspaceSectionPlaceholder`), `DashboardPage`, adaptive single breadcrumbs, dev-only `ProtectedRoute` bypass, actual session bug fixes (`z-40`, WCAG `label-content-name-mismatch`), and common real-world developer bug resolution patterns.
 
 ---
 
@@ -19,7 +22,9 @@ Whenever a new feature is completed (for example, Auth, Resume Upload, Skill-Gap
    - Explain why the chosen pattern fits our existing `docs/` rules (such as [redux-toolkit.md](../state-management/redux-toolkit.md) and [feature-first-architecture.md](../architecture/feature-first-architecture.md)).
    - List alternatives considered and the exact trigger that would justify migrating later.
 4. **Hooks, State & Side Effects**: Explain local state vs shared state vs custom hooks, cleanup, and edge-case guards.
-5. **Real Bugs & Edge Cases Fixed**: Document actual issues caught during linting, typechecking, unit tests, or Playwright/axe runs.
+5. **Real Bugs Solved & Common Developer Pitfalls**: Separate clearly into:
+   - *(a) Solved in this build*: actual issues caught during linting, typechecking, unit tests, visual review, or Playwright/axe runs, with root cause and exact fix.
+   - *(b) Common developer pitfalls & generic resolution patterns*: realistic mistakes and edge cases developers commonly encounter on that feature type, plus standard resolution patterns for interview readiness.
 6. **Known Limitations & Next Steps**: Honest gaps and how you would evolve the implementation in production.
 7. **Quick Decision Cheat-Sheet + Follow-Up Questions**: A scannable table and 3–5 likely interviewer follow-ups.
 
@@ -32,6 +37,6 @@ Include:
 1. File inventory of what was built and how it aligns with our existing docs/ architecture, state-management (Redux vs local/hook state), and design-system rules.
 2. A 30-second interview summary.
 3. Technical Q&As explaining the "why" behind each choice (hooks, custom hooks, state boundaries, API/validation, accessibility, testing), alternatives considered, trade-offs, and when we would switch approaches.
-4. Real bugs, test failures, or edge cases we encountered and fixed during implementation.
+4. Real bugs solved in this build AND a separate list of common real-world developer bugs & generic resolution patterns for this feature area (never misrepresenting generic patterns as session fixes).
 5. Known limitations, follow-up questions interviewers commonly ask, and a quick decision cheat-sheet table.
 ```

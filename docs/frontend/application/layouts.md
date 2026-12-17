@@ -1,16 +1,16 @@
 # Application Layouts — `app/layouts/`
 
-**Status:** Folder scaffolded; product layouts are pending implementation.
+**Status:** Main application layout (`WorkspaceLayout`) and public landing/auth shells implemented; focused full-screen workflow layout pending when multi-step upload flows are built.
 
 ## Purpose
 
-Layouts provide structural page composition that is shared by a group of routes.
+Layouts provide structural page composition that is shared by a group of routes (`app/layouts/`), while reusable structural primitives such as `Breadcrumb` and `WorkspaceSectionPlaceholder` live in `components/layout/`.
 
-## Expected layout roles
+## Implemented & expected layout roles
 
-- Public/authentication layout: lightweight structure for sign-in and account flows.
-- Main application layout: authenticated navigation, sidebar/header, responsive content area.
-- Optional focused layout for full-screen or guided workflows when justified.
+- **Public/authentication layout:** Lightweight shell for the landing page, sign-in, registration, verification, and password reset views.
+- **Main application layout (`WorkspaceLayout.tsx`):** Persistent collapsible desktop sidebar (`w-64` expanded / `w-20` collapsed with an edge `ChevronLeft`/`ChevronRight` toggle), mobile slide-over navigation drawer, top search bar, theme toggle, profile pill, and route-aware single breadcrumb placement (header on shallow routes, above page content on nested routes).
+- **Optional focused layout:** Reserved for full-screen or guided analysis workflows when justified.
 
 ## Layout versus shared layout component
 

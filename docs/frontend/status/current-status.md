@@ -1,61 +1,29 @@
 # Frontend Current Status
 
-**Last documented checkpoint:** Frontend foundation initialized; Vite development server and production build confirmed by the user.
+**Last documented checkpoint:** Landing page, full authentication flows, workspace shell (`WorkspaceLayout`), and `DashboardPage` UI with inner route scaffolds implemented and verified via ESLint, TypeScript, Vitest, and production build.
 
 ## Implemented and verified
 
-- Existing `frontend/` directory retained.
-- React + TypeScript Vite scaffold integrated.
+- Existing `frontend/` directory retained with React + TypeScript + Vite + Tailwind CSS v4 + `lucide-react`.
 - pnpm workspace recognizes `@resume-analyzer/frontend` and `@resume-analyzer/backend`.
-- Frontend Prettier configuration exists.
-- ESLint configuration retains the Vite React/TypeScript rules with Prettier compatibility.
-- Consolidated frontend quality check passed in the user's environment.
-- Vite development server started and opened successfully in the browser.
+- Prettier configuration, strict ESLint (`eslint . --max-warnings 0` + custom `no-unsafe-brand-colors` rule), TypeScript project references (`tsc -b`), Vitest + React Testing Library (`10` test files / `17` tests), and Playwright + `@axe-core/playwright` configuration are active.
+- Blue + Mint + semantic status tokens (`#106EBE`, `#0FFCBE`, `#0B385B`, etc.) and `useTheme` (`localStorage` persistence + dark mode) implemented.
+- Public landing page, navbar, footer, SEO metadata, and favicon implemented.
+- Authentication UI (`AuthModal`, email verification, password reset, Google OAuth, and `ProtectedRoute` with dev-only bypass guard in `App.tsx`) implemented.
+- Workspace shell (`WorkspaceLayout.tsx`), accessible `Breadcrumb.tsx`, `WorkspaceSectionPlaceholder.tsx`, collapsible desktop sidebar (`w-64`/`w-20`) + mobile drawer, and `DashboardPage.tsx` (using typed sample data in `dashboardData.ts`) implemented.
+- Inner workspace route scaffolds (`/analyses/new`, `/analyses`, `/roadmaps/react-developer`, `/profile`, `/settings`) wired in `App.tsx`.
 
-## Scaffolded folders
+## Ready next
 
-```text
-src/
-├── app/
-│   ├── layouts/
-│   ├── providers/
-│   └── router/
-├── components/
-│   ├── charts/
-│   ├── forms/
-│   ├── layout/
-│   └── ui/
-├── features/
-│   ├── analyses/
-│   ├── auth/
-│   ├── dashboard/
-│   ├── resumes/
-│   ├── roadmaps/
-│   ├── targetRoles/
-│   └── users/
-├── hooks/
-├── lib/
-├── schemas/
-├── services/api/
-├── store/slices/
-├── types/
-└── utils/
-```
-
-These folders are organizational scaffolding unless a working module is separately recorded.
+- Replace inner workspace route scaffolds (`NewAnalysisPage`, `AnalysisHistoryPage`, `RoadmapDetailPage`, `ProfilePage`, `SettingsPage`) with interactive UIs and API integrations.
+- Connect `DashboardPage` to live backend endpoints with loading, empty, and error states.
+- Turn off the temporary dev route bypass (`BYPASS_PROTECTED_ROUTE`) once local backend `.env` credentials are active.
 
 ## Not yet implemented
 
-- Resume Analyzer product pages and flows.
-- Router setup and route guards.
-- App providers and main application shell.
-- Authentication and profile behavior.
-- Resume upload workflow.
-- Analysis creation/history/result pages.
-- Learning roadmap UI and progress behavior.
-- API integration with Express backend.
-- Tailwind/design-system integration, Redux store, Zod schemas, Chart.js, and Lucide, pending dependency/configuration verification.
-- Frontend automated tests.
+- Resume upload workflow inside `resumes/` and target-role selection UI inside `targetRoles/`.
+- Live backend data fetching, loading skeletons, and recoverable API error states for `dashboard/`, `analyses/`, and `roadmaps/`.
+- Redux store / API cache integration beyond auth and lightweight client state.
 
 ## Deferred
 

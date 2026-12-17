@@ -3,6 +3,7 @@ import { useEffect, type ReactNode } from "react";
 interface ProtectedRouteProps {
   isAuthenticated: boolean;
   isLoading?: boolean;
+  bypass?: boolean;
   onUnauthenticated: () => void;
   children: ReactNode;
 }
@@ -10,14 +11,19 @@ interface ProtectedRouteProps {
 export function ProtectedRoute({
   isAuthenticated,
   isLoading = false,
+  bypass = false,
   onUnauthenticated,
   children,
 }: ProtectedRouteProps) {
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
+    if (!bypass && !isLoading && !isAuthenticated) {
       onUnauthenticated();
     }
-  }, [isAuthenticated, isLoading, onUnauthenticated]);
+  }, [bypass, isAuthenticated, isLoading, onUnauthenticated]);
+
+  if (bypass) {
+    return <>{children}</>;
+  }
 
   if (isLoading) {
     return (

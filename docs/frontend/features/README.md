@@ -8,13 +8,13 @@ The frontend feature modules reflect the approved product capabilities and infor
 
 | Folder | Business responsibility | Implementation status |
 |---|---|---|
-| `auth/` | Registration, login, verification, reset, session UX | Scaffolded |
-| `dashboard/` | Overview of account activity, recent analyses, and roadmap progress | Scaffolded |
-| `users/` | User profile and account information | Scaffolded |
+| `auth/` | Registration, login, verification, reset, session UX, and `ProtectedRoute` | Implemented |
+| `dashboard/` | Overview of account activity, recent analyses, and roadmap progress (`dashboardData.ts` sample data; API integration pending) | UI implemented |
+| `users/` | User profile and account information (`ProfilePage`, `SettingsPage` scaffolds) | Route scaffolds implemented |
 | `resumes/` | Resume selection, upload, and management | Scaffolded |
 | `targetRoles/` | Select and manage the role to analyze against | Scaffolded |
-| `analyses/` | Analysis flow, score presentation, skill-gap results, history | Scaffolded |
-| `roadmaps/` | Learning roadmap generation, editing, and progress | Scaffolded |
+| `analyses/` | Analysis flow, score presentation, skill-gap results, history (`NewAnalysisPage`, `AnalysisHistoryPage` scaffolds) | Route scaffolds implemented |
+| `roadmaps/` | Learning roadmap generation, editing, and progress (`RoadmapDetailPage` scaffold) | Route scaffold implemented |
 | `landing/` | Public landing page, layout shell, theme hook, and SEO | Implemented |
 
 ## Suggested module convention

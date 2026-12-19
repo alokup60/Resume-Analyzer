@@ -79,10 +79,10 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
     <div className="mx-auto w-full max-w-6xl space-y-6">
       {/* Header */}
       <div>
-        <h1 className="font-display text-2xl font-bold tracking-tight text-primary sm:text-3xl">
+        <h1 className="type-page-title text-primary">
           Settings
         </h1>
-        <p className="mt-1 text-sm text-secondary">
+        <p className="type-body-sm mt-1 text-secondary">
           Manage your security, appearance, notifications and account.
         </p>
       </div>
@@ -94,10 +94,10 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
             <Lock className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="font-display text-base font-bold text-primary">
+            <h2 className="type-section-title text-primary">
               Security
             </h2>
-            <p className="text-xs text-secondary">
+            <p className="type-caption text-secondary">
               Change your password and manage active sessions.
             </p>
           </div>
@@ -107,11 +107,10 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
           {passwordMsg && (
             <div
               role={passwordMsg.type === "error" ? "alert" : "status"}
-              className={`rounded-xl border px-4 py-2.5 text-xs font-medium ${
-                passwordMsg.type === "error"
+              className={`rounded-xl border px-4 py-2.5 type-caption !font-medium ${passwordMsg.type === "error"
                   ? "border-(--status-error-border)/30 bg-(--status-error-bg) text-(--status-error-text)"
                   : "border-(--status-success-border)/30 bg-(--status-success-bg) text-(--status-success-text)"
-              }`}
+                }`}
             >
               {passwordMsg.text}
             </div>
@@ -121,7 +120,7 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
             <div className="space-y-1.5">
               <label
                 htmlFor="current-password"
-                className="block text-[11px] font-semibold tracking-wide text-secondary uppercase"
+                className="type-eyebrow block text-secondary"
               >
                 Current password
               </label>
@@ -131,14 +130,14 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
                 placeholder="Enter current password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 text-sm text-primary placeholder:text-muted focus:border-(--focus-indicator) focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+                className="type-body-sm w-full rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 text-primary placeholder:text-muted focus:border-(--focus-indicator) focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="new-password"
-                className="block text-[11px] font-semibold tracking-wide text-secondary uppercase"
+                className="type-eyebrow block text-secondary"
               >
                 New password
               </label>
@@ -148,14 +147,14 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
                 placeholder="Enter a new password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 text-sm text-primary placeholder:text-muted focus:border-(--focus-indicator) focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+                className="type-body-sm w-full rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 text-primary placeholder:text-muted focus:border-(--focus-indicator) focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="confirm-password"
-                className="block text-[11px] font-semibold tracking-wide text-secondary uppercase"
+                className="type-eyebrow block text-secondary"
               >
                 Confirm new password
               </label>
@@ -165,7 +164,7 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
                 placeholder="Re-enter new password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 text-sm text-primary placeholder:text-muted focus:border-(--focus-indicator) focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+                className="type-body-sm w-full rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 text-primary placeholder:text-muted focus:border-(--focus-indicator) focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
               />
             </div>
           </div>
@@ -173,11 +172,11 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
           <div className="flex flex-wrap items-center gap-4 pt-1">
             <button
               type="submit"
-              className="rounded-xl bg-brand-primary px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand-deep"
+              className="rounded-xl bg-brand-primary px-5 py-2.5 type-caption !font-semibold text-white transition-colors hover:bg-brand-deep"
             >
               Update password
             </button>
-            <span className="text-xs text-muted">
+            <span className="type-caption text-muted">
               After the change, all sessions are revoked and you must sign in
               again.
             </span>
@@ -190,10 +189,10 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-sm font-semibold text-primary">
+              <p className="type-card-title text-primary">
                 Sign out of all devices
               </p>
-              <p className="text-xs text-secondary">
+              <p className="type-caption text-secondary">
                 Revoke active sessions on other devices. You will need to sign
                 in again on those devices.
               </p>
@@ -201,7 +200,7 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
           </div>
           <button
             type="button"
-            className="rounded-xl border border-border-control bg-surface px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-surface-raised"
+            className="rounded-xl border border-border-control bg-surface px-4 py-2 type-caption !font-semibold text-primary transition-colors hover:bg-surface-raised"
           >
             Log out all devices
           </button>
@@ -219,10 +218,10 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
                 <Palette className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="font-display text-base font-bold text-primary">
+                <h2 className="type-section-title text-primary">
                   Appearance
                 </h2>
-                <p className="text-xs text-secondary">
+                <p className="type-caption text-secondary">
                   Choose how the app looks on your devices.
                 </p>
               </div>
@@ -240,11 +239,10 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
                   key={option.id}
                   type="button"
                   onClick={() => handleThemeChange(option.id)}
-                  className={`flex items-center justify-between rounded-xl border px-3.5 py-3 text-xs font-semibold transition-colors ${
-                    themeChoice === option.id
+                  className={`flex items-center justify-between rounded-xl border px-3.5 py-3 type-caption !font-semibold transition-colors ${themeChoice === option.id
                       ? "border-brand-primary bg-brand-primary/10 text-brand-primary"
                       : "border-border-subtle bg-canvas text-secondary hover:bg-surface-raised"
-                  }`}
+                    }`}
                 >
                   <span>{option.label}</span>
                   {themeChoice === option.id && (
@@ -254,7 +252,7 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
               ))}
             </div>
 
-            <p className="mt-3 text-[11px] text-muted">
+            <p className="type-caption mt-3 text-muted">
               System is the default. Your choice is saved across devices.
             </p>
           </section>
@@ -266,16 +264,16 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
                 <AlertTriangle className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="font-display text-base font-bold text-primary">
+                <h2 className="type-section-title text-primary">
                   Account management
                 </h2>
-                <p className="text-xs text-secondary">
+                <p className="type-caption text-secondary">
                   Delete your account and associated access.
                 </p>
               </div>
             </div>
 
-            <div className="mt-4 rounded-xl border border-(--status-warning-border)/25 bg-(--status-warning-bg) p-4 text-xs text-(--status-warning-text)">
+            <div className="mt-4 rounded-xl border border-(--status-warning-border)/25 bg-(--status-warning-bg) p-4 type-caption text-(--status-warning-text)">
               <p className="font-semibold">Before you delete</p>
               <p className="mt-1 opacity-90">
                 You must re-authenticate and confirm the deletion. Your account
@@ -286,11 +284,11 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
 
             <button
               type="button"
-              className="mt-4 rounded-xl border border-(--status-error-border)/40 bg-surface px-4 py-2 text-xs font-semibold text-(--status-error) transition-colors hover:bg-(--status-error-bg)"
+              className="mt-4 rounded-xl border border-(--status-error-border)/40 bg-surface px-4 py-2 type-caption !font-semibold text-(--status-error) transition-colors hover:bg-(--status-error-bg)"
             >
               Delete account
             </button>
-            <p className="mt-2 text-[11px] text-muted">
+            <p className="type-caption mt-2 text-muted">
               Legal retention requirements may apply to some records.
             </p>
           </section>
@@ -303,10 +301,10 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
               <Bell className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="font-display text-base font-bold text-primary">
+              <h2 className="type-section-title text-primary">
                 Notifications
               </h2>
-              <p className="text-xs text-secondary">
+              <p className="type-caption text-secondary">
                 In-app notifications only. Security alerts are always on.
               </p>
             </div>
@@ -339,7 +337,7 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
                 label: "Security alerts",
                 desc: "Always enabled.",
                 checked: true,
-                onToggle: () => {},
+                onToggle: () => { },
                 disabled: true,
               },
             ].map((item) => (
@@ -348,10 +346,10 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
                 className="flex items-center justify-between gap-4 py-4"
               >
                 <div>
-                  <p className="text-sm font-semibold text-primary">
+                  <p className="type-card-title text-primary">
                     {item.label}
                   </p>
-                  <p className="text-xs text-muted">{item.desc}</p>
+                  <p className="type-caption text-muted">{item.desc}</p>
                 </div>
                 <button
                   type="button"
@@ -360,14 +358,12 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
                   aria-label={item.label}
                   disabled={item.disabled}
                   onClick={item.onToggle}
-                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${
-                    item.checked ? "bg-brand-primary" : "bg-border-control"
-                  }`}
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${item.checked ? "bg-brand-primary" : "bg-border-control"
+                    }`}
                 >
                   <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      item.checked ? "translate-x-6" : "translate-x-1"
-                    }`}
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${item.checked ? "translate-x-6" : "translate-x-1"
+                      }`}
                   />
                 </button>
               </div>

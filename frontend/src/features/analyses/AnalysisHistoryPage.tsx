@@ -115,7 +115,9 @@ export function AnalysisHistoryPage(_props: AnalysisHistoryPageProps = {}) {
         </span>
       </div>
 
-      {/* Search & Sort */}
+      {/* Sticky Search, Sort & Filter Controls */}
+      <div className="sticky top-0 z-20 -mx-1 space-y-3 bg-canvas/95 px-1 py-2 backdrop-blur-sm">
+        {/* Search & Sort */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-[240px] flex-1">
           <Search
@@ -156,9 +158,35 @@ export function AnalysisHistoryPage(_props: AnalysisHistoryPageProps = {}) {
         </span>
       </div>
 
-      {/* Filter Tabs */}
+      {/* Filter Tabs (desktop) & Select (mobile) */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface px-3 py-2">
-        <div className="flex flex-wrap items-center gap-1">
+        {/* Mobile Select */}
+        <div className="relative w-full sm:hidden">
+          <select
+            aria-label="Filter analyses by status"
+            value={activeTab}
+            onChange={(e) => {
+              setActiveTab(e.target.value as FilterTab);
+              setPage(1);
+            }}
+            className="w-full appearance-none rounded-xl border border-border-subtle bg-canvas py-2 pr-9 pl-3 text-xs font-semibold text-primary focus:border-(--focus-indicator) focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+          >
+            {(["All", "Completed", "Processing", "Failed"] as FilterTab[]).map(
+              (tab) => (
+                <option key={tab} value={tab}>
+                  Status: {tab}
+                </option>
+              ),
+            )}
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-muted"
+            aria-hidden="true"
+          />
+        </div>
+
+        {/* Desktop Tabs */}
+        <div className="hidden flex-wrap items-center gap-1 sm:flex">
           {(["All", "Completed", "Processing", "Failed"] as FilterTab[]).map(
             (tab) => (
               <button
@@ -168,11 +196,10 @@ export function AnalysisHistoryPage(_props: AnalysisHistoryPageProps = {}) {
                   setActiveTab(tab);
                   setPage(1);
                 }}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  activeTab === tab
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${activeTab === tab
                     ? "bg-brand-primary/10 text-brand-primary"
                     : "text-secondary hover:bg-surface-raised hover:text-primary"
-                }`}
+                  }`}
               >
                 {tab}
               </button>
@@ -188,6 +215,7 @@ export function AnalysisHistoryPage(_props: AnalysisHistoryPageProps = {}) {
             {PAGE_SIZE} per page
           </span>
         </div>
+      </div>
       </div>
 
       {/* Table */}
@@ -293,11 +321,10 @@ export function AnalysisHistoryPage(_props: AnalysisHistoryPageProps = {}) {
               key={num}
               type="button"
               onClick={() => setPage(num)}
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-semibold transition-colors ${
-                num === currentPage
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-semibold transition-colors ${num === currentPage
                   ? "border-brand-primary bg-brand-primary text-white"
                   : "border-border-subtle bg-surface text-secondary hover:bg-surface-raised"
-              }`}
+                }`}
             >
               {num}
             </button>

@@ -7,6 +7,7 @@ import {
   Sparkles,
   TrendingUp,
 } from "lucide-react";
+import { LearningRoadmapTab } from "./LearningRoadmapTab.tsx";
 import { SkillsGapTab } from "./SkillsGapTab.tsx";
 
 export interface AnalysisOverviewRecord {
@@ -376,9 +377,7 @@ export function AnalysisOverviewPage({
       ) : activeTab === "skills" ? (
         <SkillsGapTab onViewRoadmap={() => setActiveTab("roadmap")} />
       ) : (
-        <div className="rounded-2xl border border-border-subtle bg-surface p-8 text-center text-sm text-secondary">
-          Learning roadmap view will appear here.
-        </div>
+        <LearningRoadmapTab />
       )}
     </div>
   );

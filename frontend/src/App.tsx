@@ -79,11 +79,7 @@ function getWorkspaceBreadcrumbs(
     case "history":
       return [workspaceRoot, { label: "Analysis History" }];
     case "new-analysis":
-      return [
-        workspaceRoot,
-        { label: "Analysis History", onClick: () => navigate("history") },
-        { label: "New Analysis" },
-      ];
+      return [workspaceRoot, { label: "New Analysis" }];
     case "roadmap":
       return [
         workspaceRoot,

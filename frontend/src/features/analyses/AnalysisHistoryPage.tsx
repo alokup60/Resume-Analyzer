@@ -7,6 +7,7 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
+import { AnalysisOverviewPage } from "./AnalysisOverviewPage.tsx";
 
 type AnalysisStatus = "Completed" | "Processing" | "Failed";
 type FilterTab = "All" | AnalysisStatus;
@@ -96,6 +97,15 @@ export function AnalysisHistoryPage(_props: AnalysisHistoryPageProps = {}) {
   const handleDelete = (id: string) => {
     setRecords((prev) => prev.filter((r) => r.id !== id));
   };
+
+  if (viewingRecord) {
+    return (
+      <AnalysisOverviewPage
+        record={viewingRecord}
+        onBack={() => setViewingRecord(null)}
+      />
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-5">
@@ -350,63 +360,6 @@ export function AnalysisHistoryPage(_props: AnalysisHistoryPageProps = {}) {
         </span>
         <span>Illustrative records and scores</span>
       </div>
-
-      {/* View Analysis Modal */}
-      {viewingRecord && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="view-analysis-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
-        >
-          <div className="w-full max-w-md rounded-2xl border border-border-subtle bg-surface p-6 shadow-xl">
-            <h2
-              id="view-analysis-title"
-              className="font-display text-lg font-bold text-primary"
-            >
-              {viewingRecord.fileName}
-            </h2>
-            <p className="mt-1 text-xs text-secondary">
-              Target role: {viewingRecord.targetRole}
-            </p>
-
-            <div className="mt-4 space-y-2 rounded-xl border border-border-subtle bg-canvas p-4 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted">Created</span>
-                <span className="font-medium text-primary">
-                  {viewingRecord.created}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted">Status</span>
-                <span
-                  className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${STATUS_BADGE[viewingRecord.status]}`}
-                >
-                  {viewingRecord.status}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted">Est. score</span>
-                <span className="font-semibold text-primary">
-                  {viewingRecord.score !== null
-                    ? `${viewingRecord.score} / 100`
-                    : "—"}
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-5 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setViewingRecord(null)}
-                className="rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-deep"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Delete Confirmation Modal */}
       {pendingDelete && (

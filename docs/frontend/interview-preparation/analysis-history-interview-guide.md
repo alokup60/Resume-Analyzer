@@ -18,7 +18,7 @@
 
 ### Part A — Actual Bugs Caught & Fixed in This Build
 1. **Page index out-of-bounds after filtering:** If a user is on page 2 and types a search query with only 3 results, `page` would exceed `totalPages`. Fixed by clamping `currentPage = Math.min(page, totalPages)` and resetting `setPage(1)` on search/tab changes.
-2. **Accidental one-click delete & missing row preview:** Added `pendingDelete` confirmation dialog (`"Do you want to delete?"`) and `viewingRecord` preview modal.
+2. **Accidental one-click delete & missing row preview:** Added `pendingDelete` confirmation dialog (`"Do you want to delete?"`) and wired the View (`Eye`) button to open `AnalysisOverviewPage` for the selected row.
 3. **Mobile filter ergonomics & scroll usability:** Replaced horizontal filter tabs with a `<select>` dropdown on mobile (`sm:hidden`) and made the search/filter bar `sticky top-0` with `backdrop-blur-sm` so it floats while scrolling.
 
 ### Part B — Common Developer Pitfalls & Generic Resolution Checklist

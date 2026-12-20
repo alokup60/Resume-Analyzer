@@ -21,6 +21,7 @@
     "check": "prettier --check . && eslint . --max-warnings 0 && tsc --noEmit && tsc --noEmit -p tsconfig.test.json && vitest run && tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1194.0",
     "argon2": "^0.45.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import jwt from "jsonwebtoken";
 import request from "supertest";
 import { app } from "../src/app.js";
@@ -18,9 +18,11 @@ function authCookieFor(userId: string): string {
 describe("Resumes & Analyses API (/api/v1/resumes, /api/v1/analyses)", () => {
   const resumeStore = new Map<string, Record<string, unknown>>();
   const analysisStore = new Map<string, Record<string, unknown>>();
+  const originalAiKey = env.AI_API_KEY;
   let seq = 1;
 
   beforeEach(() => {
+    env.AI_API_KEY = undefined;
     resumeStore.clear();
     analysisStore.clear();
     seq = 1;
@@ -53,9 +55,9 @@ describe("Resumes & Analyses API (/api/v1/resumes, /api/v1/analyses)", () => {
 
     vi.spyOn(resumesRepository, "deleteByIdForUser").mockImplementation(async (id, userId) => {
       const doc = resumeStore.get(id);
-      if (!doc || doc.userId !== userId) return false;
+      if (!doc || doc.userId !== userId) return null;
       resumeStore.delete(id);
-      return true;
+      return doc as unknown as ResumeDocument;
     });
 
     vi.spyOn(analysesRepository, "create").mockImplementation(async (data) => {
@@ -88,6 +90,10 @@ describe("Resumes & Analyses API (/api/v1/resumes, /api/v1/analyses)", () => {
       analysisStore.delete(id);
       return true;
     });
+  });
+
+  afterEach(() => {
+    env.AI_API_KEY = originalAiKey;
   });
 
   it("rejects spoofed PDF magic bytes and validates real PDF creation + ownership listing", async () => {

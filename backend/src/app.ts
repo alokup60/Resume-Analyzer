@@ -24,8 +24,8 @@ app.use(
   }),
 );
 
-// Parse incoming JSON request bodies and cookies
-app.use(express.json({ limit: "1mb" }));
+// Parse incoming JSON request bodies and cookies (15mb accommodates base64-encoded 10 MB resumes)
+app.use(express.json({ limit: "15mb" }));
 app.use(cookieParser());
 
 // Auth and domain routes

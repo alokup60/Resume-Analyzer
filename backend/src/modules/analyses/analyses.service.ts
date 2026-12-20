@@ -73,7 +73,7 @@ export const analysesService = {
     }
 
     const catalogRole = targetRolesService.findRoleByTitle(input.targetRole);
-    const evaluation = analysisEvaluator.evaluate({
+    const evaluation = await analysisEvaluator.evaluate({
       resumeText: resume.extractedText ?? "",
       fileName: resume.fileName,
       targetRole: input.targetRole,

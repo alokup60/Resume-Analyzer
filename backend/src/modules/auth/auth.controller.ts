@@ -11,11 +11,18 @@ import { AuthError, authService, verifyAuthToken } from "./auth.service.js";
 
 const COOKIE_NAME = "auth_token";
 
+function getCookieOptions() {
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: env.NODE_ENV === "production",
+    ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
+  };
+}
+
 function setAuthCookie(res: Response, token: string): void {
   res.cookie(COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: env.NODE_ENV === "production",
+    ...getCookieOptions(),
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 }
@@ -75,11 +82,7 @@ export const authController = {
   },
 
   logout(_req: Request, res: Response): void {
-    res.clearCookie(COOKIE_NAME, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: env.NODE_ENV === "production",
-    });
+    res.clearCookie(COOKIE_NAME, getCookieOptions());
     res.status(200).json({ message: "Logged out." });
   },
 

@@ -22,8 +22,7 @@ export const resumesRepository = {
     return ResumeModel.create(data);
   },
 
-  async deleteByIdForUser(id: string, userId: string): Promise<boolean> {
-    const deleted = await ResumeModel.findOneAndDelete({ _id: id, userId }).exec();
-    return deleted !== null;
+  async deleteByIdForUser(id: string, userId: string): Promise<ResumeDocument | null> {
+    return ResumeModel.findOneAndDelete({ _id: id, userId }).exec();
   },
 };

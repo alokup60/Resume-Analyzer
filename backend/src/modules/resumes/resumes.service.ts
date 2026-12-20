@@ -54,6 +54,12 @@ function verifyMagicHeader(extension: ResumeExtensionLabel, contentBase64: strin
   }
 }
 
+const CONTENT_TYPE_BY_EXTENSION: Record<ResumeExtensionLabel, string> = {
+  PDF: "application/pdf",
+  DOC: "application/msword",
+  DOCX: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+};
+
 function toResumeDTO(doc: ResumeDocument): ResumeDTO {
   return {
     id: doc._id.toString(),
@@ -91,7 +97,13 @@ export const resumesService = {
       verifyMagicHeader(extensionLabel, input.contentBase64);
     }
 
-    const { storageKey } = storageAdapter.buildObjectKey(userId, input.fileName);
+    const { storageKey } = await storageAdapter.uploadResume({
+      userId,
+      fileName: input.fileName,
+      contentType: CONTENT_TYPE_BY_EXTENSION[extensionLabel],
+      contentBase64: input.contentBase64,
+    });
+
     const created = await resumesRepository.create({
       userId,
       fileName: input.fileName,
@@ -110,5 +122,6 @@ export const resumesService = {
     if (!deleted) {
       throw new AppError("Resume not found.", 404);
     }
+    await storageAdapter.deleteResumeObject(deleted.storageKey);
   },
 };

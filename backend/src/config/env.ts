@@ -1,37 +1,95 @@
 import "dotenv/config";
 import { z } from "zod";
 
-const envSchema = z.object({
-  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+function emptyToUndefined(value: unknown): unknown {
+  if (typeof value === "string" && value.trim() === "") {
+    return undefined;
+  }
+  return value;
+}
 
-  HOST: z.string().trim().min(1).default("127.0.0.1"),
+const optionalNonEmptyString = z.preprocess(emptyToUndefined, z.string().trim().min(1).optional());
 
-  PORT: z.coerce.number().int().min(1).max(65535).default(5000),
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 
-  MONGODB_URI: z
-    .string()
-    .trim()
-    .min(1, "MONGODB_URI is required")
-    .refine(
-      (value) => value.startsWith("mongodb://") || value.startsWith("mongodb+srv://"),
-      "MONGODB_URI must be a valid MongoDB connection URI",
+    HOST: z.string().trim().min(1).default("127.0.0.1"),
+
+    PORT: z.coerce.number().int().min(1).max(65535).default(5000),
+
+    MONGODB_URI: z
+      .string()
+      .trim()
+      .min(1, "MONGODB_URI is required")
+      .refine(
+        (value) => value.startsWith("mongodb://") || value.startsWith("mongodb+srv://"),
+        "MONGODB_URI must be a valid MongoDB connection URI",
+      ),
+
+    JWT_ACCESS_SECRET: z.preprocess(emptyToUndefined, z.string().trim().min(16).optional()),
+
+    JWT_REFRESH_SECRET: z.preprocess(emptyToUndefined, z.string().trim().min(16).optional()),
+
+    JWT_SECRET: z.preprocess(emptyToUndefined, z.string().trim().min(16).optional()),
+
+    JWT_EXPIRES_IN: z.string().trim().default("7d"),
+
+    COOKIE_DOMAIN: optionalNonEmptyString,
+
+    GOOGLE_CLIENT_ID: optionalNonEmptyString,
+
+    RESEND_API_KEY: optionalNonEmptyString,
+
+    RESEND_FROM_EMAIL: z.string().trim().default("Resume Analyzer <onboarding@resend.dev>"),
+
+    CLIENT_ORIGIN: z.string().trim().default("http://localhost:5173"),
+
+    AI_API_KEY: optionalNonEmptyString,
+
+    AI_MODEL: z.preprocess(
+      emptyToUndefined,
+      z.string().trim().min(1).default("gemini-3.5-flash-lite"),
     ),
 
-  JWT_SECRET: z.string().trim().min(16).default("dev-secret-change-in-production"),
+    STORAGE_PROVIDER: z.preprocess(
+      emptyToUndefined,
+      z.enum(["local", "aws", "s3"]).default("local"),
+    ),
 
-  JWT_EXPIRES_IN: z.string().trim().default("7d"),
+    STORAGE_BUCKET: optionalNonEmptyString,
 
-  GOOGLE_CLIENT_ID: z.string().trim().optional(),
+    AWS_REGION: z.preprocess(emptyToUndefined, z.string().trim().min(1).default("us-east-1")),
 
-  RESEND_API_KEY: z.string().trim().optional(),
+    AWS_ACCESS_KEY_ID: optionalNonEmptyString,
 
-  RESEND_FROM_EMAIL: z
-    .string()
-    .trim()
-    .default("Resume Analyzer <onboarding@resend.dev>"),
+    AWS_SECRET_ACCESS_KEY: optionalNonEmptyString,
+  })
+  .superRefine((data, ctx) => {
+    const resolvedJwtSecret = data.JWT_ACCESS_SECRET ?? data.JWT_SECRET;
+    if (data.NODE_ENV === "production" && !resolvedJwtSecret) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["JWT_ACCESS_SECRET"],
+        message: "JWT_ACCESS_SECRET (or JWT_SECRET) is required in production.",
+      });
+    }
 
-  CLIENT_ORIGIN: z.string().trim().default("http://localhost:5173"),
-});
+    if (
+      (data.STORAGE_PROVIDER === "aws" || data.STORAGE_PROVIDER === "s3") &&
+      !data.STORAGE_BUCKET
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["STORAGE_BUCKET"],
+        message: "STORAGE_BUCKET is required when STORAGE_PROVIDER is set to aws or s3.",
+      });
+    }
+  })
+  .transform((data) => ({
+    ...data,
+    JWT_SECRET: data.JWT_ACCESS_SECRET ?? data.JWT_SECRET ?? "dev-secret-change-in-production",
+  }));
 
 const parsedEnv = envSchema.safeParse(process.env);
 

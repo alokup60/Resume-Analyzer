@@ -80,4 +80,34 @@ describe("WorkspaceLayout", () => {
       "true",
     );
   });
+
+  it("links the top sidebar logo to the home route and invokes onHomeClick", async () => {
+    const user = userEvent.setup();
+    const onHomeClick = vi.fn();
+
+    render(
+      <WorkspaceLayout
+        activeRoute="dashboard"
+        breadcrumbs={[{ label: "Workspace" }, { label: "Dashboard" }]}
+        onNavigate={vi.fn()}
+        onHomeClick={onHomeClick}
+        onSignOut={vi.fn()}
+      >
+        <p>Main Body</p>
+      </WorkspaceLayout>,
+    );
+
+    const homeLink = screen.getByRole("link", { name: /resume analyzer/i });
+    expect(homeLink).toHaveAttribute("href", "/");
+
+    await user.click(homeLink);
+    expect(onHomeClick).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    const collapsedHomeLink = screen.getByRole("link", { name: "Resume Analyzer home" });
+    expect(collapsedHomeLink).toHaveAttribute("href", "/");
+
+    await user.click(collapsedHomeLink);
+    expect(onHomeClick).toHaveBeenCalledTimes(2);
+  });
 });

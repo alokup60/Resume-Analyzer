@@ -43,6 +43,7 @@ export interface WorkspaceLayoutProps {
   activeRoute: WorkspaceRoute;
   breadcrumbs: readonly BreadcrumbItem[];
   onNavigate: (route: WorkspaceRoute) => void;
+  onHomeClick?: () => void;
   onSignOut: () => void;
   searchQuery?: string;
   onSearchChange?: (value: string) => void;
@@ -64,6 +65,7 @@ export function WorkspaceLayout({
   activeRoute,
   breadcrumbs,
   onNavigate,
+  onHomeClick,
   onSignOut,
   searchQuery = "",
   onSearchChange,
@@ -142,11 +144,25 @@ export function WorkspaceLayout({
               : "flex h-16 items-center justify-between border-b border-border-subtle px-5"
           }
         >
-          <button
-            type="button"
-            aria-label={collapsed ? "Resume Analyzer dashboard" : undefined}
+          <a
+            href="/"
+            aria-label={collapsed ? "Resume Analyzer home" : undefined}
             title={collapsed ? "Resume Analyzer" : undefined}
-            onClick={() => handleNavSelect("dashboard")}
+            onClick={(event) => {
+              if (
+                !onHomeClick ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey ||
+                event.button !== 0
+              ) {
+                return;
+              }
+              event.preventDefault();
+              setIsMobileSidebarOpen(false);
+              onHomeClick();
+            }}
             className="inline-flex items-center gap-2.5 rounded-lg text-left"
           >
             <span
@@ -165,7 +181,7 @@ export function WorkspaceLayout({
                 </span>
               </span>
             )}
-          </button>
+          </a>
 
           {collapsed ? null : (
             <button

@@ -23,7 +23,9 @@ type AppView = "landing" | "signin" | "signup" | "reset-password" | WorkspaceRou
 // Set this to `false` once your backend .env and auth session are configured.
 const BYPASS_PROTECTED_ROUTE =
   import.meta.env.VITE_BYPASS_AUTH === "true" ||
-  (import.meta.env.DEV && import.meta.env.MODE !== "test");
+  (import.meta.env.VITE_BYPASS_AUTH !== "false" &&
+    import.meta.env.DEV &&
+    import.meta.env.MODE !== "test");
 
 const VIEW_TO_PATH: Record<AppView, string> = {
   landing: "/",
@@ -94,17 +96,7 @@ function getWorkspaceBreadcrumbs(
 }
 
 function App() {
-  const [view, setView] = useState<AppView>(() => {
-    const initialView = getViewFromPath(window.location.pathname);
-    if (
-      BYPASS_PROTECTED_ROUTE &&
-      !isWorkspaceView(initialView) &&
-      initialView !== "reset-password"
-    ) {
-      return "dashboard";
-    }
-    return initialView;
-  });
+  const [view, setView] = useState<AppView>(() => getViewFromPath(window.location.pathname));
   const [isAuthenticated, setIsAuthenticated] = useState(BYPASS_PROTECTED_ROUTE);
   const [isCheckingAuth, setIsCheckingAuth] = useState(!BYPASS_PROTECTED_ROUTE);
   const [searchQuery, setSearchQuery] = useState("");
@@ -116,16 +108,6 @@ function App() {
     }
     setView(nextView);
   }, []);
-
-  useEffect(() => {
-    if (
-      BYPASS_PROTECTED_ROUTE &&
-      view === "dashboard" &&
-      window.location.pathname !== VIEW_TO_PATH.dashboard
-    ) {
-      window.history.replaceState({}, "", VIEW_TO_PATH.dashboard);
-    }
-  }, [view]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -212,6 +194,7 @@ function App() {
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onNavigate={navigate}
+          onHomeClick={() => navigate("landing")}
           onSignOut={handleSignOut}
         >
           {renderWorkspacePage()}

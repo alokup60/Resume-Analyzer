@@ -169,7 +169,12 @@ function App() {
             />
           );
         case "new-analysis":
-          return <NewAnalysisPage onBackToDashboard={() => navigate("dashboard")} />;
+          return (
+            <NewAnalysisPage
+              onBackToDashboard={() => navigate("dashboard")}
+              onViewHistory={() => navigate("history")}
+            />
+          );
         case "history":
           return (
             <AnalysisHistoryPage

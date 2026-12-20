@@ -1,6 +1,6 @@
 # Analyses Feature — `features/analyses/`
 
-**Status:** Scaffolded; analysis workflow, history, and results UI are pending.
+**Status:** Guided three-step workflow (`NewAnalysisPage`), preview submission contract (`analysisWorkflow.ts`), history view (`AnalysisHistoryPage`), and result overview tabs (`AnalysisOverviewPage`, `SkillsGapTab`, `LearningRoadmapTab`) UI implemented; live backend API integration is pending.
 
 ## Purpose
 

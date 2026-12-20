@@ -9,6 +9,7 @@ Technical walkthroughs, architectural trade-offs, and interviewer Q&A guides for
 - [Auth system deep-dive guide](auth-system-deep-dive.md) ([PDF](pdf/auth-system-deep-dive.pdf)) — covers modal/session auth architecture, verification, password reset, Google OAuth, and backend integration patterns.
 - [Auth & protected routes Q&A](auth-and-protected-routes-qa.md) ([PDF](pdf/auth-and-protected-routes-qa.pdf)) — focused Q&A reference on authentication state and route protection.
 - [Workspace shell, dashboard & protected routes guide](workspace-and-dashboard-interview-guide.md) ([PDF](pdf/workspace-and-dashboard-interview-guide.pdf)) — covers the layout-first workflow (`WorkspaceLayout`, `Breadcrumb`, `WorkspaceSectionPlaceholder`), `DashboardPage`, adaptive single breadcrumbs, dev-only `ProtectedRoute` bypass, actual session bug fixes (`z-40`, WCAG `label-content-name-mismatch`), and common real-world developer bug resolution patterns.
+- [New analysis three-step workflow guide](new-analysis-interview-guide.md) ([PDF](pdf/new-analysis-interview-guide.pdf)) — covers `resumeValidation.ts`, the `analysisWorkflow.ts` service contract, `NewAnalysisPage` finite UI state machine (`setup` → `review` → `processing` → `error` / `result`), `AnalysisOverviewPage` handoff, and file-upload edge cases.
 
 ---
 

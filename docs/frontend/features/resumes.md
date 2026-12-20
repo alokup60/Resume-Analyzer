@@ -1,6 +1,6 @@
 # Resumes Feature — `features/resumes/`
 
-**Status:** Scaffolded; upload and management UI are pending.
+**Status:** Client-side file validation (`resumeValidation.ts`) and upload/saved-resume selection UI (integrated in `NewAnalysisPage`) implemented; backend upload endpoint and cloud storage integration are pending.
 
 ## Purpose
 

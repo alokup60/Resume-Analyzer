@@ -1,6 +1,6 @@
 # Dashboard Feature — `features/dashboard/`
 
-**Status:** UI implemented with sample workspace data (`dashboardData.ts`); backend API integration is pending.
+**Status:** UI implemented (`DashboardPage`, `dashboardData.ts`) and wired via `App.tsx` to live `/api/v1/analyses` and `/api/v1/roadmaps/active` responses when authenticated (`VITE_BYPASS_AUTH=false`), including loading skeleton, empty-state messaging, and recoverable retry banner; falls back to sample fixtures in isolated/bypass preview mode.
 
 ## Purpose
 

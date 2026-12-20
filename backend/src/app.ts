@@ -2,7 +2,11 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import { env } from "./config/env.js";
+import { analysesRouter } from "./modules/analyses/analyses.routes.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
+import { resumesRouter } from "./modules/resumes/resumes.routes.js";
+import { roadmapsRouter } from "./modules/roadmaps/roadmaps.routes.js";
+import { targetRolesRouter } from "./modules/target-roles/targetRoles.routes.js";
 
 // ==========Configures Express, middleware and routes==========
 
@@ -24,8 +28,12 @@ app.use(
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 
-// Auth routes
+// Auth and domain routes
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/target-roles", targetRolesRouter);
+app.use("/api/v1/resumes", resumesRouter);
+app.use("/api/v1/analyses", analysesRouter);
+app.use("/api/v1/roadmaps", roadmapsRouter);
 
 // Health-check endpoint
 app.get("/api/v1/health", (_req, res) => {

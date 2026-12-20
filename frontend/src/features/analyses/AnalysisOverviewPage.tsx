@@ -7,6 +7,7 @@ import {
   Sparkles,
   TrendingUp,
 } from "lucide-react";
+import type { EvaluatedSkillItem } from "./analysesApi.ts";
 import { LearningRoadmapTab } from "./LearningRoadmapTab.tsx";
 import { SkillsGapTab } from "./SkillsGapTab.tsx";
 
@@ -18,6 +19,10 @@ export interface AnalysisOverviewRecord {
   created: string;
   status: "Completed" | "Processing" | "Failed";
   score: number | null;
+  summary?: string;
+  strengths?: string[];
+  improvements?: string[];
+  skills?: EvaluatedSkillItem[];
 }
 
 interface AnalysisOverviewPageProps {
@@ -27,10 +32,7 @@ interface AnalysisOverviewPageProps {
 
 type OverviewTab = "overview" | "skills" | "roadmap";
 
-export function AnalysisOverviewPage({
-  record,
-  onBack,
-}: AnalysisOverviewPageProps) {
+export function AnalysisOverviewPage({ record, onBack }: AnalysisOverviewPageProps) {
   const [activeTab, setActiveTab] = useState<OverviewTab>("overview");
   const score = record.score ?? 78;
   const circumference = 2 * Math.PI * 42;
@@ -61,9 +63,7 @@ export function AnalysisOverviewPage({
           <span className="inline-flex rounded-full border border-(--status-success-border)/30 bg-(--status-success-bg) px-3 py-1 text-xs font-semibold tracking-wide text-(--status-success-text) uppercase">
             {record.status}
           </span>
-          <span className="text-xs text-muted">
-            Last analyzed · {record.created}
-          </span>
+          <span className="text-xs text-muted">Last analyzed · {record.created}</span>
         </div>
       </div>
 
@@ -74,20 +74,14 @@ export function AnalysisOverviewPage({
             {record.fileType}
           </span>
           <div>
-            <p className="text-sm font-semibold text-primary">
-              {record.fileName}
-            </p>
-            <p className="text-xs text-secondary">
-              Target role: {record.targetRole}
-            </p>
+            <p className="text-sm font-semibold text-primary">{record.fileName}</p>
+            <p className="text-xs text-secondary">Target role: {record.targetRole}</p>
           </div>
         </div>
 
         <div className="border-l border-border-subtle pl-4">
           <p className="text-[11px] font-medium text-muted">Assessment ID</p>
-          <p className="text-xs font-semibold text-primary">
-            ANL-2026-1208-0{record.id}
-          </p>
+          <p className="text-xs font-semibold text-primary">ANL-2026-1208-0{record.id}</p>
         </div>
       </div>
 
@@ -131,9 +125,7 @@ export function AnalysisOverviewPage({
                 <p className="text-[11px] font-semibold tracking-wide text-muted uppercase">
                   Resume alignment
                 </p>
-                <p className="mt-1 text-sm font-semibold text-primary">
-                  Estimated score
-                </p>
+                <p className="mt-1 text-sm font-semibold text-primary">Estimated score</p>
               </div>
 
               <div className="my-5 flex items-center gap-5">
@@ -162,20 +154,14 @@ export function AnalysisOverviewPage({
                     />
                   </svg>
                   <div className="absolute text-center">
-                    <span className="font-display text-2xl font-bold text-primary">
-                      {score}
-                    </span>
+                    <span className="font-display text-2xl font-bold text-primary">{score}</span>
                     <span className="block text-[10px] text-muted">/ 100</span>
                   </div>
                 </div>
 
                 <div>
-                  <p className="text-sm font-bold text-primary">
-                    Good alignment
-                  </p>
-                  <p className="text-xs text-secondary">
-                    with the selected role
-                  </p>
+                  <p className="text-sm font-bold text-primary">Good alignment</p>
+                  <p className="text-xs text-secondary">with the selected role</p>
                   <span className="mt-2 inline-flex rounded-full border border-(--status-warning-border)/30 bg-(--status-warning-bg) px-2.5 py-0.5 text-[10px] font-semibold text-(--status-warning-text)">
                     REVIEW NEEDED
                   </span>
@@ -198,18 +184,14 @@ export function AnalysisOverviewPage({
                 </h2>
               </div>
               <p className="mt-2 text-xs text-secondary">
-                Your score is an AI-generated estimate based on the resume and
-                target role.
+                Your score is an AI-generated estimate based on the resume and target role.
               </p>
 
               <div className="mt-4 rounded-xl border border-border-subtle bg-canvas p-4">
-                <p className="text-xs font-semibold text-primary">
-                  Detailed score breakdown
-                </p>
+                <p className="text-xs font-semibold text-primary">Detailed score breakdown</p>
                 <p className="mt-1 text-xs text-secondary">
-                  Category-level dimensions and weights are still being
-                  finalized. This view intentionally avoids presenting
-                  unapproved scoring categories or percentages.
+                  Category-level dimensions and weights are still being finalized. This view
+                  intentionally avoids presenting unapproved scoring categories or percentages.
                 </p>
                 <span className="mt-3 inline-flex rounded-full border border-border-subtle bg-surface px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-muted">
                   SCORING MODEL
@@ -224,19 +206,19 @@ export function AnalysisOverviewPage({
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-primary/10 text-brand-primary">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
               </span>
-              <h2 className="font-display text-lg font-bold text-primary">
-                AI-generated summary
-              </h2>
+              <h2 className="font-display text-lg font-bold text-primary">AI-generated summary</h2>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-secondary">
-              This illustrative assessment shows relevant experience and a clear
-              foundation for{" "}
-              <span className="font-semibold text-primary">
-                {record.targetRole}
-              </span>
-              . The resume could communicate impact more clearly by connecting
-              project work to measurable outcomes and making technical
-              contributions easier to scan.
+              {record.summary ? (
+                record.summary
+              ) : (
+                <>
+                  This illustrative assessment shows relevant experience and a clear foundation for{" "}
+                  <span className="font-semibold text-primary">{record.targetRole}</span>. The
+                  resume could communicate impact more clearly by connecting project work to
+                  measurable outcomes and making technical contributions easier to scan.
+                </>
+              )}
             </p>
           </section>
 
@@ -255,27 +237,22 @@ export function AnalysisOverviewPage({
                 Illustrative examples from this sample assessment
               </p>
               <ul className="mt-4 space-y-2.5 text-sm text-secondary">
-                <li className="flex items-center gap-2.5">
-                  <CheckCircle2
-                    className="h-4 w-4 shrink-0 text-(--status-success)"
-                    aria-hidden="true"
-                  />
-                  <span>Relevant frontend project experience</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <CheckCircle2
-                    className="h-4 w-4 shrink-0 text-(--status-success)"
-                    aria-hidden="true"
-                  />
-                  <span>Responsive interface development</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <CheckCircle2
-                    className="h-4 w-4 shrink-0 text-(--status-success)"
-                    aria-hidden="true"
-                  />
-                  <span>Experience with modern JavaScript tooling</span>
-                </li>
+                {(record.strengths && record.strengths.length > 0
+                  ? record.strengths
+                  : [
+                      "Relevant frontend project experience",
+                      "Responsive interface development",
+                      "Experience with modern JavaScript tooling",
+                    ]
+                ).map((item) => (
+                  <li key={item} className="flex items-center gap-2.5">
+                    <CheckCircle2
+                      className="h-4 w-4 shrink-0 text-(--status-success)"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
               </ul>
             </section>
 
@@ -289,21 +266,24 @@ export function AnalysisOverviewPage({
                 </h2>
               </div>
               <p className="mt-1 text-xs text-muted">
-                Illustrative examples from this sample assessment
+                {record.improvements && record.improvements.length > 0
+                  ? "Suggested focus areas from this assessment"
+                  : "Illustrative examples from this sample assessment"}
               </p>
               <ul className="mt-4 space-y-2.5 text-sm text-secondary">
-                <li className="flex items-center gap-2.5">
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-(--status-warning)" />
-                  <span>Add measurable outcomes to project descriptions</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-(--status-warning)" />
-                  <span>Make TypeScript experience easier to identify</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-(--status-warning)" />
-                  <span>Clarify testing and accessibility contributions</span>
-                </li>
+                {(record.improvements && record.improvements.length > 0
+                  ? record.improvements
+                  : [
+                      "Add measurable outcomes to project descriptions",
+                      "Make TypeScript experience easier to identify",
+                      "Clarify testing and accessibility contributions",
+                    ]
+                ).map((item) => (
+                  <li key={item} className="flex items-center gap-2.5">
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-(--status-warning)" />
+                    <span>{item}</span>
+                  </li>
+                ))}
               </ul>
             </section>
           </div>
@@ -348,10 +328,7 @@ export function AnalysisOverviewPage({
                   desc: "Add concrete examples only where they reflect work you have completed.",
                 },
               ].map((item) => (
-                <div
-                  key={item.title}
-                  className="flex items-center justify-between gap-4 py-3.5"
-                >
+                <div key={item.title} className="flex items-center justify-between gap-4 py-3.5">
                   <div className="flex items-start gap-3">
                     <span
                       className={`mt-0.5 inline-flex w-16 shrink-0 justify-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${item.badge}`}
@@ -359,23 +336,18 @@ export function AnalysisOverviewPage({
                       {item.level}
                     </span>
                     <div>
-                      <p className="text-sm font-semibold text-primary">
-                        {item.title}
-                      </p>
+                      <p className="text-sm font-semibold text-primary">{item.title}</p>
                       <p className="text-xs text-secondary">{item.desc}</p>
                     </div>
                   </div>
-                  <ChevronRight
-                    className="h-4 w-4 shrink-0 text-muted"
-                    aria-hidden="true"
-                  />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                 </div>
               ))}
             </div>
           </section>
         </>
       ) : activeTab === "skills" ? (
-        <SkillsGapTab onViewRoadmap={() => setActiveTab("roadmap")} />
+        <SkillsGapTab skills={record.skills} onViewRoadmap={() => setActiveTab("roadmap")} />
       ) : (
         <LearningRoadmapTab />
       )}

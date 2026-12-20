@@ -1,6 +1,8 @@
 import { Check, HelpCircle, X } from "lucide-react";
+import type { EvaluatedSkillItem, SkillCategory } from "./analysesApi.ts";
 
 interface SkillsGapTabProps {
+  skills?: readonly EvaluatedSkillItem[];
   onViewRoadmap: () => void;
 }
 
@@ -39,7 +41,11 @@ const SKILL_CATEGORIES = [
     icon: Check,
     iconStyle: "bg-(--status-success-bg) text-(--status-success)",
     skills: [
-      { name: "JavaScript", level: "Advanced", note: "Evidence details are available from the source resume." },
+      {
+        name: "JavaScript",
+        level: "Advanced",
+        note: "Evidence details are available from the source resume.",
+      },
       { name: "HTML & CSS", level: "Advanced" },
       { name: "Responsive Design", level: "Intermediate" },
     ],
@@ -81,7 +87,87 @@ const SKILL_CATEGORIES = [
   },
 ];
 
-export function SkillsGapTab({ onViewRoadmap }: SkillsGapTabProps) {
+const CATEGORY_META: Record<
+  SkillCategory,
+  {
+    subtitle: string;
+    cardSubtitle: string;
+    ring: string;
+    icon: typeof Check;
+    iconStyle: string;
+  }
+> = {
+  Matched: {
+    subtitle: "Evidence in the resume aligns with the skill.",
+    cardSubtitle: "Evidence found",
+    ring: "bg-(--status-success-bg) text-(--status-success-text) border-(--status-success-border)/30",
+    icon: Check,
+    iconStyle: "bg-(--status-success-bg) text-(--status-success)",
+  },
+  "Partially Matched": {
+    subtitle: "Some relevant evidence is present, but incomplete.",
+    cardSubtitle: "Some evidence found",
+    ring: "bg-(--status-warning-bg) text-(--status-warning-text) border-(--status-warning-border)/30",
+    icon: HelpCircle,
+    iconStyle: "bg-(--status-warning-bg) text-(--status-warning)",
+  },
+  "Missing Evidence": {
+    subtitle: "No supporting evidence was found in the resume.",
+    cardSubtitle: "No resume evidence",
+    ring: "bg-(--status-info-bg) text-(--status-info-text) border-(--status-info-border)/30",
+    icon: X,
+    iconStyle: "bg-(--status-info-bg) text-(--status-info)",
+  },
+  "Unclear Evidence": {
+    subtitle: "The available resume information is ambiguous.",
+    cardSubtitle: "Evidence is ambiguous",
+    ring: "bg-(--status-pending-bg) text-(--status-pending-text) border-(--status-pending-border)/30",
+    icon: HelpCircle,
+    iconStyle: "bg-(--status-pending-bg) text-(--status-pending)",
+  },
+};
+
+export function SkillsGapTab({ skills, onViewRoadmap }: SkillsGapTabProps) {
+  const hasLiveSkills = Array.isArray(skills) && skills.length > 0;
+  const order: readonly SkillCategory[] = [
+    "Matched",
+    "Partially Matched",
+    "Missing Evidence",
+    "Unclear Evidence",
+  ];
+
+  const cards = hasLiveSkills
+    ? order.map((cat) => {
+        const count = skills.filter((s) => s.category === cat).length;
+        return {
+          title: cat,
+          subtitle: CATEGORY_META[cat].cardSubtitle,
+          count: String(count).padStart(2, "0"),
+          ring: CATEGORY_META[cat].ring,
+        };
+      })
+    : SUMMARY_CARDS;
+
+  const categories = hasLiveSkills
+    ? order.map((cat) => {
+        const list = skills
+          .filter((s) => s.category === cat)
+          .map((s) => ({
+            name: s.name,
+            level: s.proficiency,
+            note: s.note,
+          }));
+        return {
+          title: cat,
+          subtitle: CATEGORY_META[cat].subtitle,
+          countLabel: `${list.length} ${list.length === 1 ? "SKILL" : "SKILLS"}`,
+          icon: CATEGORY_META[cat].icon,
+          iconStyle: CATEGORY_META[cat].iconStyle,
+          skills: list,
+        };
+      })
+    : SKILL_CATEGORIES;
+
   return (
     <div className="space-y-6">
       {/* How to read these results */}
@@ -90,22 +176,19 @@ export function SkillsGapTab({ onViewRoadmap }: SkillsGapTabProps) {
           <HelpCircle className="h-4 w-4" aria-hidden="true" />
         </span>
         <div className="space-y-1 text-xs leading-relaxed text-secondary">
-          <h2 className="font-display text-sm font-bold text-primary">
-            How to read these results
-          </h2>
+          <h2 className="font-display text-sm font-bold text-primary">How to read these results</h2>
           <p>
-            Categories describe the evidence found in your resume—not a verdict
-            on your actual ability. &ldquo;Missing Evidence&rdquo; means the
-            resume does not show evidence for that skill; it does not mean you
-            lack the skill. Proficiency is estimated only when sufficient
-            evidence is available.
+            Categories describe the evidence found in your resume—not a verdict on your actual
+            ability. &ldquo;Missing Evidence&rdquo; means the resume does not show evidence for that
+            skill; it does not mean you lack the skill. Proficiency is estimated only when
+            sufficient evidence is available.
           </p>
         </div>
       </section>
 
       {/* 4 Summary Metric Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {SUMMARY_CARDS.map((card) => (
+        {cards.map((card) => (
           <div
             key={card.title}
             className="flex items-center justify-between rounded-2xl border border-border-subtle bg-surface p-4"
@@ -140,7 +223,7 @@ export function SkillsGapTab({ onViewRoadmap }: SkillsGapTabProps) {
         </div>
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          {SKILL_CATEGORIES.map((category) => {
+          {categories.map((category) => {
             const Icon = category.icon;
             return (
               <section
@@ -167,26 +250,26 @@ export function SkillsGapTab({ onViewRoadmap }: SkillsGapTabProps) {
                 </div>
 
                 <div className="mt-2 divide-y divide-border-subtle">
-                  {category.skills.map((skill) => (
-                    <div
-                      key={skill.name}
-                      className="flex items-center justify-between gap-3 py-3"
-                    >
-                      <div>
-                        <p className="text-sm font-semibold text-primary">
-                          {skill.name}
-                        </p>
-                        {skill.note && (
-                          <p className="mt-0.5 text-xs text-muted">
-                            {skill.note}
-                          </p>
-                        )}
+                  {category.skills.length === 0 ? (
+                    <p className="py-4 text-xs text-muted">
+                      No skills categorized under {category.title}.
+                    </p>
+                  ) : (
+                    category.skills.map((skill) => (
+                      <div
+                        key={skill.name}
+                        className="flex items-center justify-between gap-3 py-3"
+                      >
+                        <div>
+                          <p className="text-sm font-semibold text-primary">{skill.name}</p>
+                          {skill.note && <p className="mt-0.5 text-xs text-muted">{skill.note}</p>}
+                        </div>
+                        <span className="shrink-0 rounded-full border border-border-subtle bg-canvas px-2.5 py-0.5 text-[11px] font-medium text-secondary">
+                          {skill.level}
+                        </span>
                       </div>
-                      <span className="shrink-0 rounded-full border border-border-subtle bg-canvas px-2.5 py-0.5 text-[11px] font-medium text-secondary">
-                        {skill.level}
-                      </span>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
               </section>
             );

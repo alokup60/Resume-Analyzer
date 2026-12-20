@@ -16,24 +16,29 @@ This page prevents structural folders from being confused with implemented funct
 | Health API | Verified | GET `/api/v1/health` returned HTTP 200 during development |
 | Unknown route | Tested | Unknown path returns HTTP 404 |
 | ESLint/Prettier | Configured | Flat config and Prettier files/scripts |
-| Automated tests | Initial coverage | Two tests for health and 404 behavior |
-| Consolidated quality gate | Passed | `pnpm --dir backend run check` reported passed by developer |
+| Automated tests | Supertest + Vitest suite | `5` test files (`12` tests) covering health/404, auth flows, target roles, resumes/analyses, and roadmaps |
+| Consolidated quality gate | Passed | Backend `lint`, `typecheck`, `typecheck:tests`, `vitest run`, and `tsc` build passing |
 
-## Scaffolded, not implemented
+## Implemented feature modules & platform layers
+
+| Component | Present structure | Behavior & status |
+|---|---|---|
+| Auth | `modules/auth/` (`controller`, `service`, `repository`, `model`, `schema`, `routes`) | Registration, Argon2id login, Google OAuth, HttpOnly JWT cookie `/me`, logout, forgot/reset password, 5-attempt lockout (`423`) |
+| Middleware | `middleware/requireAuth.ts` | JWT cookie verification (`res.locals.auth`) enforcing `401` on protected endpoints |
+| Target roles | `modules/target-roles/` | `GET /api/v1/target-roles` controlled role catalog with baseline skills and `?q=` filtering |
+| Resumes | `modules/resumes/` + `integrations/storage/storageAdapter.ts` | Owned resume CRUD (`GET`, `POST`, `DELETE`) with Zod validation & PDF/DOC/DOCX magic-byte header verification |
+| Analyses | `modules/analyses/` + `integrations/ai/analysisEvaluator.ts` | Owned analysis snapshots (`GET`, `POST`, `DELETE`), 4 approved skill buckets, non-ATS score summary, dashboard counts |
+| Roadmaps | `modules/roadmaps/` | `GET /api/v1/roadmaps/active` & `PATCH` topic progress / pace / `resetToBaseline` with separate `baselineTopics` |
+| Shared | `shared/errors/AppError.ts` | Shared `AppError` + `sendErrorResponse` helper |
+
+## Still scaffolded / pending
 
 | Component | Present structure | Not implemented yet |
 |---|---|---|
-| Auth | Seven named `.ts` files | Registration, login, token/session handling, password hashing, routes and persistence |
-| Users | Directory | Profile API and user persistence |
-| Resumes | Directory | Upload, validation, parsing and metadata workflows |
-| Target roles | Directory | Role catalog and API |
-| Skills | Directory | Skill catalog and role-skill operations |
-| Analyses | Directory | Analysis orchestration, scoring/evidence and snapshots |
-| Roadmaps | Directory | Roadmap generation and progress management |
-| Middleware | Directory | Auth, authorization, validation, rate limiting and request context |
-| Integrations | AI/storage directories | Provider adapters |
-| Jobs | Resume/analysis directories | Queue, workers and processors |
-| Shared | errors/types/utils directories | Shared implementations |
+| Users | Directory | Dedicated `/api/v1/users` profile & preferences endpoints |
+| Skills | Directory | Admin CRUD / normalized cross-role skill taxonomy DB collection |
+| Jobs | Resume/analysis directories | Async BullMQ/worker queues for background PDF extraction and LLM calls |
+| Cloud Integrations | External LLM / S3 adapters | Live OpenAI/Gemini API calls and S3/R2 presigned upload URLs |
 
 ## Deferred
 

@@ -1,6 +1,6 @@
 # Roadmaps Feature — `features/roadmaps/`
 
-**Status:** Scaffolded; roadmap UI and progress behavior are pending.
+**Status:** `RoadmapDetailPage` and `roadmapsApi.ts` implemented and wired to `/api/v1/roadmaps/active` and `/api/v1/roadmaps/:id` (progress updates, pace/duration baseline reset); `LearningRoadmapTab` also provides standalone analysis tab controls.
 
 ## Purpose
 

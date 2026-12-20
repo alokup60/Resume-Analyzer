@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import {
   AlertCircle,
   ArrowLeft,
@@ -20,13 +20,17 @@ import {
   submitAnalysisDraft,
   type AnalysisDraftInput,
   type AnalysisWorkflowPhase,
+  type SavedResumeOption,
 } from "./analysisWorkflow.ts";
 import { AnalysisOverviewPage, type AnalysisOverviewRecord } from "./AnalysisOverviewPage.tsx";
+import { resumesApi } from "../resumes/resumesApi.ts";
 import { validateResumeFile, type SelectedResumeFile } from "../resumes/resumeValidation.ts";
+import { targetRolesApi } from "../targetRoles/targetRolesApi.ts";
 
 interface NewAnalysisPageProps {
   onBackToDashboard?: () => void;
   onViewHistory?: () => void;
+  onAnalysisCreated?: (record: AnalysisOverviewRecord) => void;
   onSubmitAnalysis?: (draft: AnalysisDraftInput) => Promise<AnalysisOverviewRecord>;
 }
 
@@ -39,11 +43,15 @@ interface NewAnalysisPageProps {
 export function NewAnalysisPage({
   onBackToDashboard,
   onViewHistory,
+  onAnalysisCreated,
   onSubmitAnalysis = submitAnalysisDraft,
 }: NewAnalysisPageProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [phase, setPhase] = useState<AnalysisWorkflowPhase>("setup");
   const [resumeMode, setResumeMode] = useState<"upload" | "saved">("upload");
+  const [savedResumes, setSavedResumes] =
+    useState<readonly SavedResumeOption[]>(SAVED_RESUME_OPTIONS);
+  const [roleOptions, setRoleOptions] = useState<readonly string[]>(PRESET_TARGET_ROLES);
   const [selectedFile, setSelectedFile] = useState<SelectedResumeFile | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [targetRole, setTargetRole] = useState(PRESET_TARGET_ROLES[0] ?? "Frontend Developer");
@@ -52,6 +60,44 @@ export function NewAnalysisPage({
   const [isDragging, setIsDragging] = useState(false);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [resultRecord, setResultRecord] = useState<AnalysisOverviewRecord | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void targetRolesApi
+      .listRoles()
+      .then(({ roles }) => {
+        if (!cancelled && roles.length > 0) {
+          setRoleOptions(roles.map((r) => r.title));
+        }
+      })
+      .catch(() => {
+        // Keep built-in fallback roles when offline or during isolated unit tests.
+      });
+
+    void resumesApi
+      .listResumes()
+      .then(({ resumes }) => {
+        if (!cancelled && resumes.length > 0) {
+          setSavedResumes(
+            resumes.map((item) => ({
+              id: item.id,
+              name: item.fileName,
+              sizeLabel: item.sizeLabel,
+              meta: `Uploaded ${new Date(item.createdAt).toLocaleDateString()}`,
+              extensionLabel: item.extensionLabel,
+              fileType: item.fileType,
+            })),
+          );
+        }
+      })
+      .catch(() => {
+        // Keep fallback options when unauthenticated/offline.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const effectiveRole = customRole.trim() || targetRole;
   const hasResume = selectedFile !== null;
@@ -99,6 +145,7 @@ export function NewAnalysisPage({
         jobDescription: jobDescription.trim(),
       });
       setResultRecord(record);
+      onAnalysisCreated?.(record);
       setPhase("result");
     } catch (err) {
       setSubmissionError(
@@ -493,7 +540,7 @@ export function NewAnalysisPage({
                 </div>
               ) : (
                 <div className="mt-4 space-y-2">
-                  {SAVED_RESUME_OPTIONS.map((item) => (
+                  {savedResumes.map((item) => (
                     <button
                       key={item.id}
                       type="button"
@@ -608,7 +655,7 @@ export function NewAnalysisPage({
                       onChange={(e) => setTargetRole(e.target.value)}
                       className="w-full appearance-none rounded-xl border border-border-subtle bg-surface py-2.5 pr-9 pl-3.5 text-sm font-medium text-primary focus:border-(--focus-indicator) focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
                     >
-                      {PRESET_TARGET_ROLES.map((role) => (
+                      {roleOptions.map((role) => (
                         <option key={role} value={role}>
                           {role}
                         </option>

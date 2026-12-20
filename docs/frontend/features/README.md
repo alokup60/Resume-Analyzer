@@ -9,12 +9,12 @@ The frontend feature modules reflect the approved product capabilities and infor
 | Folder | Business responsibility | Implementation status |
 |---|---|---|
 | `auth/` | Registration, login, verification, reset, session UX, and `ProtectedRoute` | Implemented |
-| `dashboard/` | Overview of account activity, recent analyses, and roadmap progress (`dashboardData.ts` sample data; API integration pending) | UI implemented |
+| `dashboard/` | Overview metrics, recent analyses, roadmap progress, loading/empty/retry states, wired to `/api/v1/analyses` & `/api/v1/roadmaps/active` | Implemented |
 | `users/` | User profile and account information (`ProfilePage`, `SettingsPage` scaffolds) | Route scaffolds implemented |
-| `resumes/` | Resume validation (`resumeValidation.ts`), selection, and upload UI (`NewAnalysisPage`); backend upload contract pending | UI & validation implemented |
-| `targetRoles/` | Select and manage the role to analyze against (`PRESET_TARGET_ROLES` / custom role in `NewAnalysisPage`; backend catalog pending) | Preset selection implemented |
-| `analyses/` | Three-step analysis lifecycle (`NewAnalysisPage`, `analysisWorkflow.ts`), history (`AnalysisHistoryPage`), and results (`AnalysisOverviewPage`, `SkillsGapTab`, `LearningRoadmapTab`); backend API pending | UI workflow implemented |
-| `roadmaps/` | Learning roadmap generation, editing, and progress (`RoadmapDetailPage` scaffold) | Route scaffold implemented |
+| `resumes/` | Resume validation (`resumeValidation.ts`), `resumesApi.ts`, selection, and upload UI wired to `/api/v1/resumes` | Implemented (storage adapter ready) |
+| `targetRoles/` | `targetRolesApi.ts` wired to `/api/v1/target-roles` + custom role entry in `NewAnalysisPage` | Implemented |
+| `analyses/` | Three-step analysis lifecycle (`NewAnalysisPage`, `analysisWorkflow.ts`), `analysesApi.ts`, history (`AnalysisHistoryPage`), and live-capable results (`AnalysisOverviewPage`, `SkillsGapTab`, `LearningRoadmapTab`) | Implemented |
+| `roadmaps/` | Interactive `RoadmapDetailPage` and `roadmapsApi.ts` wired to `/api/v1/roadmaps/*` with manual progress & baseline reset | Implemented |
 | `landing/` | Public landing page, layout shell, theme hook, and SEO | Implemented |
 
 ## Suggested module convention

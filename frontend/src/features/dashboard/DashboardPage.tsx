@@ -1,4 +1,12 @@
-import { ArrowRight, CheckCircle2, Clock, FileText, Plus } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  FileText,
+  Plus,
+  RotateCcw,
+} from "lucide-react";
 import {
   DASHBOARD_NOTICES,
   RECENT_ANALYSES,
@@ -13,6 +21,9 @@ import {
 
 export interface DashboardPageProps {
   searchQuery?: string;
+  isLoading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
   metrics?: readonly SummaryMetric[];
   recentAnalyses?: readonly RecentAnalysisItem[];
   roadmap?: RoadmapSummary;
@@ -51,6 +62,9 @@ function renderMetricIcon(id: SummaryMetric["id"]) {
  */
 export function DashboardPage({
   searchQuery = "",
+  isLoading = false,
+  error = null,
+  onRetry,
   metrics = SUMMARY_METRICS,
   recentAnalyses = RECENT_ANALYSES,
   roadmap = ROADMAP_SUMMARY,
@@ -95,6 +109,28 @@ export function DashboardPage({
           <span>New resume analysis</span>
         </button>
       </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-status-error-border bg-status-error-bg px-5 py-3.5 text-sm text-status-error-text"
+        >
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-status-error-border bg-surface px-3 py-1 text-xs font-semibold text-primary transition-colors hover:bg-surface-raised"
+            >
+              <RotateCcw className="size-3.5" aria-hidden="true" />
+              <span>Retry</span>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Summary metrics */}
       <section aria-labelledby="at-a-glance-heading">
@@ -161,13 +197,27 @@ export function DashboardPage({
             </button>
           </div>
 
-          {visibleAnalyses.length === 0 ? (
+          {isLoading ? (
+            <div role="status" className="mt-6 space-y-3">
+              {[1, 2, 3].map((row) => (
+                <div
+                  key={row}
+                  className="h-12 animate-pulse rounded-xl border border-border-subtle bg-canvas"
+                />
+              ))}
+              <span className="sr-only">Loading recent analyses...</span>
+            </div>
+          ) : visibleAnalyses.length === 0 ? (
             <div className="mt-6 rounded-xl border border-border-subtle bg-canvas p-6 text-center">
               <p className="text-sm font-medium text-primary">
-                No analyses match &ldquo;{searchQuery}&rdquo;.
+                {normalizedQuery
+                  ? `No analyses match "${searchQuery}".`
+                  : "No resume analyses yet."}
               </p>
               <p className="mt-1 text-xs text-secondary">
-                Try a different target role, resume filename, or status.
+                {normalizedQuery
+                  ? "Try a different target role, resume filename, or status."
+                  : "Upload a resume and choose a target role to generate your first skill-gap assessment."}
               </p>
             </div>
           ) : (

@@ -52,18 +52,17 @@ const envSchema = z
       z.string().trim().min(1).default("gemini-3.5-flash-lite"),
     ),
 
-    STORAGE_PROVIDER: z.preprocess(
-      emptyToUndefined,
-      z.enum(["local", "aws", "s3"]).default("local"),
-    ),
+    STORAGE_PROVIDER: z.preprocess(emptyToUndefined, z.enum(["local", "r2"]).default("local")),
 
     STORAGE_BUCKET: optionalNonEmptyString,
 
-    AWS_REGION: z.preprocess(emptyToUndefined, z.string().trim().min(1).default("us-east-1")),
+    STORAGE_ENDPOINT: optionalNonEmptyString,
 
-    AWS_ACCESS_KEY_ID: optionalNonEmptyString,
+    AWS_REGION: z.preprocess(emptyToUndefined, z.string().trim().min(1).default("auto")),
 
-    AWS_SECRET_ACCESS_KEY: optionalNonEmptyString,
+    R2_ACCESS_KEY_ID: optionalNonEmptyString,
+
+    R2_SECRET_ACCESS_KEY: optionalNonEmptyString,
   })
   .superRefine((data, ctx) => {
     const resolvedJwtSecret = data.JWT_ACCESS_SECRET ?? data.JWT_SECRET;
@@ -75,14 +74,19 @@ const envSchema = z
       });
     }
 
-    if (
-      (data.STORAGE_PROVIDER === "aws" || data.STORAGE_PROVIDER === "s3") &&
-      !data.STORAGE_BUCKET
-    ) {
+    if (data.STORAGE_PROVIDER === "r2" && !data.STORAGE_BUCKET) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["STORAGE_BUCKET"],
-        message: "STORAGE_BUCKET is required when STORAGE_PROVIDER is set to aws or s3.",
+        message: "STORAGE_BUCKET is required when STORAGE_PROVIDER is set to r2.",
+      });
+    }
+
+    if (data.STORAGE_PROVIDER === "r2" && !data.STORAGE_ENDPOINT) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["STORAGE_ENDPOINT"],
+        message: "STORAGE_ENDPOINT is required when STORAGE_PROVIDER is set to r2.",
       });
     }
   })

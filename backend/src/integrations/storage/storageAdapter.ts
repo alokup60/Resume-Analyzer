@@ -13,33 +13,35 @@ export interface UploadResumeObjectInput {
 
 export interface StoredObjectMetadata {
   storageKey: string;
-  provider: "local" | "s3";
+  provider: "local" | "r2";
 }
 
-let cachedS3Client: S3Client | null = null;
+let cachedR2Client: S3Client | null = null;
 
-function isS3Configured(): boolean {
-  return env.STORAGE_PROVIDER === "aws" || env.STORAGE_PROVIDER === "s3";
+function isR2Configured(): boolean {
+  return env.STORAGE_PROVIDER === "r2";
 }
 
-function getS3Client(): S3Client {
-  if (cachedS3Client) return cachedS3Client;
-  cachedS3Client = new S3Client({
-    region: env.AWS_REGION,
-    ...(env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY
+function getR2Client(): S3Client {
+  if (cachedR2Client) return cachedR2Client;
+  cachedR2Client = new S3Client({
+    region: "auto",
+    endpoint: env.STORAGE_ENDPOINT,
+    ...(env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY
       ? {
           credentials: {
-            accessKeyId: env.AWS_ACCESS_KEY_ID,
-            secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
+            accessKeyId: env.R2_ACCESS_KEY_ID,
+            secretAccessKey: env.R2_SECRET_ACCESS_KEY,
           },
         }
       : {}),
   });
-  return cachedS3Client;
+  return cachedR2Client;
 }
 
 /**
- * Storage provider abstraction isolating object upload/deletion between AWS S3 and local fallback.
+ * Storage provider abstraction isolating object upload/deletion between Cloudflare R2 (S3-compatible)
+ * and local metadata fallback.
  */
 export const storageAdapter = {
   buildObjectKey(userId: string, originalFileName: string): { storageKey: string } {
@@ -53,42 +55,44 @@ export const storageAdapter = {
   async uploadResume(input: UploadResumeObjectInput): Promise<StoredObjectMetadata> {
     const { storageKey } = this.buildObjectKey(input.userId, input.fileName);
 
-    if (!isS3Configured()) {
+    if (!isR2Configured()) {
       return { storageKey, provider: "local" };
     }
 
-    if (!env.STORAGE_BUCKET) {
-      throw new AppError("STORAGE_BUCKET must be configured for AWS S3 uploads.", 500);
+    if (!env.STORAGE_BUCKET || !env.STORAGE_ENDPOINT) {
+      throw new AppError(
+        "STORAGE_BUCKET and STORAGE_ENDPOINT must be configured for Cloudflare R2 uploads.",
+        500,
+      );
     }
 
     if (!input.contentBase64) {
-      throw new AppError("File content is required when uploading to S3 storage.", 400);
+      throw new AppError("File content is required when uploading to Cloudflare R2.", 400);
     }
 
     try {
-      const client = getS3Client();
+      const client = getR2Client();
       await client.send(
         new PutObjectCommand({
           Bucket: env.STORAGE_BUCKET,
           Key: storageKey,
           Body: Buffer.from(input.contentBase64, "base64"),
           ContentType: input.contentType,
-          ServerSideEncryption: "AES256",
         }),
       );
-      return { storageKey, provider: "s3" };
+      return { storageKey, provider: "r2" };
     } catch {
-      throw new AppError("Failed to upload resume to object storage. Please retry.", 502);
+      throw new AppError("Failed to upload resume to Cloudflare R2. Please retry.", 502);
     }
   },
 
   async deleteResumeObject(storageKey: string): Promise<void> {
-    if (!isS3Configured() || !env.STORAGE_BUCKET) {
+    if (!isR2Configured() || !env.STORAGE_BUCKET || !env.STORAGE_ENDPOINT) {
       return;
     }
 
     try {
-      const client = getS3Client();
+      const client = getR2Client();
       await client.send(
         new DeleteObjectCommand({
           Bucket: env.STORAGE_BUCKET,
@@ -96,7 +100,7 @@ export const storageAdapter = {
         }),
       );
     } catch {
-      throw new AppError("Failed to remove resume object from storage.", 502);
+      throw new AppError("Failed to remove resume object from Cloudflare R2.", 502);
     }
   },
 };

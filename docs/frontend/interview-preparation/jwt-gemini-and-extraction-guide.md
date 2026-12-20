@@ -1,6 +1,6 @@
 # JWT Config, Gemini AI & Resume Text Extraction — Interview Deep-Dive Guide
 
-> **Interview Goal:** Explain how Resume Analyzer configures `HttpOnly` JWT cookie authentication (`JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `COOKIE_DOMAIN`), integrates live Google Gemini AI (`gemini-3.5-flash-lite`) with Zod validation, abstracts AWS S3 storage with a local fallback, and extracts real text from PDF/DOCX resumes (`pdf-parse` + `mammoth`).
+> **Interview Goal:** Explain how Resume Analyzer configures `HttpOnly` JWT cookie authentication (`JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `COOKIE_DOMAIN`), integrates live Google Gemini AI (`gemini-3.5-flash-lite`) with Zod validation, abstracts Cloudflare R2 storage (S3-compatible) with a local fallback, and extracts real text from PDF/DOCX resumes (`pdf-parse` + `mammoth`).
 
 ---
 

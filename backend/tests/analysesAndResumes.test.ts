@@ -19,10 +19,12 @@ describe("Resumes & Analyses API (/api/v1/resumes, /api/v1/analyses)", () => {
   const resumeStore = new Map<string, Record<string, unknown>>();
   const analysisStore = new Map<string, Record<string, unknown>>();
   const originalAiKey = env.AI_API_KEY;
+  const originalStorageProvider = env.STORAGE_PROVIDER;
   let seq = 1;
 
   beforeEach(() => {
     env.AI_API_KEY = undefined;
+    env.STORAGE_PROVIDER = "local";
     resumeStore.clear();
     analysisStore.clear();
     seq = 1;
@@ -94,6 +96,7 @@ describe("Resumes & Analyses API (/api/v1/resumes, /api/v1/analyses)", () => {
 
   afterEach(() => {
     env.AI_API_KEY = originalAiKey;
+    env.STORAGE_PROVIDER = originalStorageProvider;
   });
 
   it("rejects spoofed PDF magic bytes and validates real PDF creation + ownership listing", async () => {

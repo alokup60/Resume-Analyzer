@@ -7,16 +7,18 @@ import { analysisEvaluator } from "../src/integrations/ai/analysisEvaluator.js";
 import { storageAdapter } from "../src/integrations/storage/storageAdapter.js";
 import { AppError } from "../src/shared/errors/AppError.js";
 
-describe("Configured integrations (Gemini AI, AWS S3, and Cookie Domain)", () => {
+describe("Configured integrations (Gemini AI, Cloudflare R2, and Cookie Domain)", () => {
   const originalAiKey = env.AI_API_KEY;
   const originalProvider = env.STORAGE_PROVIDER;
   const originalBucket = env.STORAGE_BUCKET;
+  const originalEndpoint = env.STORAGE_ENDPOINT;
   const originalCookieDomain = env.COOKIE_DOMAIN;
 
   afterEach(() => {
     env.AI_API_KEY = originalAiKey;
     env.STORAGE_PROVIDER = originalProvider;
     env.STORAGE_BUCKET = originalBucket;
+    env.STORAGE_ENDPOINT = originalEndpoint;
     env.COOKIE_DOMAIN = originalCookieDomain;
     vi.restoreAllMocks();
   });
@@ -81,7 +83,7 @@ describe("Configured integrations (Gemini AI, AWS S3, and Cookie Domain)", () =>
     ).rejects.toBeInstanceOf(AppError);
   });
 
-  it("supports local fallback and AWS S3 PutObject/DeleteObject commands", async () => {
+  it("supports local fallback and Cloudflare R2 PutObject/DeleteObject commands", async () => {
     env.STORAGE_PROVIDER = "local";
     const localResult = await storageAdapter.uploadResume({
       userId: "user-1",
@@ -90,21 +92,22 @@ describe("Configured integrations (Gemini AI, AWS S3, and Cookie Domain)", () =>
     });
     expect(localResult.provider).toBe("local");
 
-    env.STORAGE_PROVIDER = "aws";
+    env.STORAGE_PROVIDER = "r2";
     env.STORAGE_BUCKET = "resume-analyzer-uploads";
+    env.STORAGE_ENDPOINT = "https://example-account.r2.cloudflarestorage.com";
     const sendSpy = vi.spyOn(S3Client.prototype, "send").mockResolvedValue({} as never);
 
-    const s3Result = await storageAdapter.uploadResume({
+    const r2Result = await storageAdapter.uploadResume({
       userId: "user-1",
       fileName: "cv.pdf",
       contentType: "application/pdf",
       contentBase64: Buffer.from("%PDF-1.7 sample").toString("base64"),
     });
 
-    expect(s3Result.provider).toBe("s3");
+    expect(r2Result.provider).toBe("r2");
     expect(sendSpy).toHaveBeenCalledWith(expect.any(PutObjectCommand));
 
-    await storageAdapter.deleteResumeObject(s3Result.storageKey);
+    await storageAdapter.deleteResumeObject(r2Result.storageKey);
     expect(sendSpy).toHaveBeenCalledWith(expect.any(DeleteObjectCommand));
   });
 

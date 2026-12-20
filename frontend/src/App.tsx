@@ -8,7 +8,7 @@ import { Navbar } from "./components/layout/Navbar.tsx";
 import { ScrollToTopButton } from "./components/layout/ScrollToTopButton.tsx";
 import { AnalysisHistoryPage } from "./features/analyses/AnalysisHistoryPage.tsx";
 import { NewAnalysisPage } from "./features/analyses/NewAnalysisPage.tsx";
-import { authApi } from "./features/auth/authApi.ts";
+import { authApi, type AuthUser } from "./features/auth/authApi.ts";
 import { AuthPage, ProtectedRoute } from "./features/auth/index.ts";
 import { ResetPasswordPage } from "./features/auth/ResetPasswordPage.tsx";
 import { DashboardPage } from "./features/dashboard/DashboardPage.tsx";
@@ -97,6 +97,7 @@ function getWorkspaceBreadcrumbs(
 
 function App() {
   const [view, setView] = useState<AppView>(() => getViewFromPath(window.location.pathname));
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(BYPASS_PROTECTED_ROUTE);
   const [isCheckingAuth, setIsCheckingAuth] = useState(!BYPASS_PROTECTED_ROUTE);
   const [searchQuery, setSearchQuery] = useState("");
@@ -124,10 +125,12 @@ function App() {
 
     authApi
       .me()
-      .then(() => {
+      .then(({ user }) => {
+        setCurrentUser(user);
         setIsAuthenticated(true);
       })
       .catch(() => {
+        setCurrentUser(null);
         setIsAuthenticated(false);
       })
       .finally(() => {
@@ -142,11 +145,13 @@ function App() {
   if (isWorkspaceView(view)) {
     const handleSignOut = () => {
       if (BYPASS_PROTECTED_ROUTE) {
+        setCurrentUser(null);
         setIsAuthenticated(false);
         navigate("landing");
         return;
       }
       void authApi.logout().finally(() => {
+        setCurrentUser(null);
         setIsAuthenticated(false);
         navigate("landing");
       });
@@ -193,6 +198,7 @@ function App() {
           breadcrumbs={getWorkspaceBreadcrumbs(view, navigate)}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
+          userName={currentUser?.name}
           onNavigate={navigate}
           onHomeClick={() => navigate("landing")}
           onSignOut={handleSignOut}
@@ -209,7 +215,8 @@ function App() {
         <AuthPage
           initialMode={view}
           onBack={() => navigate("landing")}
-          onAuthSuccess={() => {
+          onAuthSuccess={(user) => {
+            setCurrentUser(user);
             setIsAuthenticated(true);
             navigate("dashboard");
           }}

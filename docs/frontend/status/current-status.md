@@ -6,10 +6,10 @@
 
 - Existing `frontend/` directory retained with React + TypeScript + Vite + Tailwind CSS v4 + `lucide-react`.
 - pnpm workspace recognizes `@resume-analyzer/frontend` and `@resume-analyzer/backend`.
-- Prettier configuration, strict ESLint (`eslint . --max-warnings 0` + custom `no-unsafe-brand-colors` rule), TypeScript project references (`tsc -b`), Vitest + React Testing Library (`10` test files / `17` tests), and Playwright + `@axe-core/playwright` configuration are active.
+- Prettier configuration, strict ESLint (`eslint . --max-warnings 0` + custom `no-unsafe-brand-colors` rule), TypeScript project references (`tsc -b`), Vitest + React Testing Library (`10` test files / `21` tests), and Playwright + `@axe-core/playwright` configuration are active.
 - Blue + Mint + semantic status tokens (`#106EBE`, `#0FFCBE`, `#0B385B`, etc.) and `useTheme` (`localStorage` persistence + dark mode) implemented.
 - Public landing page, navbar, footer, SEO metadata, and favicon implemented.
-- Authentication UI (`AuthModal`, email verification, password reset, Google OAuth, and `ProtectedRoute` with dev-only bypass guard in `App.tsx`) implemented.
+- Authentication UI (`AuthModal`, email verification, password reset, Google OAuth, `ProtectedRoute`, and live `AuthUser` session propagation via `authApi.me()` / `AuthPage`) implemented (`VITE_BYPASS_AUTH=false` configured for live backend verification).
 - Workspace shell (`WorkspaceLayout.tsx`), accessible `Breadcrumb.tsx`, `WorkspaceSectionPlaceholder.tsx`, collapsible desktop sidebar (`w-64`/`w-20`) + mobile drawer, and `DashboardPage.tsx` (using typed sample data in `dashboardData.ts`) implemented.
 - Inner workspace route scaffolds (`/analyses/new`, `/analyses`, `/roadmaps/react-developer`, `/profile`, `/settings`) wired in `App.tsx`.
 

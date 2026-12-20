@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, HelpCircle, Sparkles } from "lucide-react";
+import type { AuthUser } from "./authApi.ts";
 import { SignInForm } from "./SignInForm.tsx";
 import { SignUpForm } from "./SignUpForm.tsx";
 
@@ -8,7 +9,7 @@ export type AuthMode = "signin" | "signup";
 interface AuthPageProps {
   initialMode?: AuthMode;
   onBack?: () => void;
-  onAuthSuccess?: () => void;
+  onAuthSuccess?: (user: AuthUser) => void;
 }
 
 export function AuthPage({
@@ -35,12 +36,12 @@ export function AuthPage({
   const formContent = isSignIn ? (
     <SignInForm
       onSwitchToSignUp={() => setMode("signup")}
-      onSuccess={() => onAuthSuccess?.()}
+      onSuccess={(user) => onAuthSuccess?.(user)}
     />
   ) : (
     <SignUpForm
       onSwitchToSignIn={() => setMode("signin")}
-      onSuccess={() => onAuthSuccess?.()}
+      onSuccess={(user) => onAuthSuccess?.(user)}
     />
   );
 

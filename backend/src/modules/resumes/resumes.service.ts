@@ -1,5 +1,6 @@
 import { AppError } from "../../shared/errors/AppError.js";
 import { storageAdapter } from "../../integrations/storage/storageAdapter.js";
+import { extractResumeText } from "./resumeTextExtractor.js";
 import { resumesRepository } from "./resumes.repository.js";
 import type { ResumeDocument } from "./resumes.model.js";
 import type { ResumeDTO, ResumeExtensionLabel } from "./resumes.types.js";
@@ -104,6 +105,11 @@ export const resumesService = {
       contentBase64: input.contentBase64,
     });
 
+    let extractedText = input.extractedText?.trim() ?? "";
+    if (!extractedText && input.contentBase64) {
+      extractedText = await extractResumeText(extensionLabel, input.contentBase64);
+    }
+
     const created = await resumesRepository.create({
       userId,
       fileName: input.fileName,
@@ -111,7 +117,7 @@ export const resumesService = {
       fileType: extensionLabel === "PDF" ? "PDF" : "DOC",
       sizeBytes: input.sizeBytes,
       storageKey,
-      extractedText: input.extractedText?.trim() ?? "",
+      extractedText,
     });
 
     return toResumeDTO(created);

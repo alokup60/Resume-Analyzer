@@ -12,7 +12,7 @@ export function CreatorSection({
   name = "Alok Raj Singh",
   twitterUrl = "https://x.com",
   githubUrl = "https://github.com/alokup60/Resume-Analyzer",
-  portraitSrc,
+  portraitSrc = "/images/profile-image.jpeg",
 }: CreatorSectionProps) {
   return (
     <section

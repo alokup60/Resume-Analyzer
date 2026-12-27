@@ -5,11 +5,14 @@ export interface AuthUser {
   providers: ("email" | "google")[];
 }
 
+const API_BASE =
+  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim().replace(/\/$/, "") ?? "";
+
 async function request<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
-  const res = await fetch(`/api/v1/auth${path}`, {
+  const res = await fetch(`${API_BASE}/api/v1/auth${path}`, {
     ...options,
     credentials: "include",
     headers: {

@@ -92,7 +92,7 @@ export function AuthPage({
             <p className="font-semibold text-primary">Need help?</p>
             <p className="mt-1 leading-relaxed">
               Use your email and a password (at least 8 characters), or sign in
-              with Google or GitHub.
+              with Google.
             </p>
           </div>
         )}

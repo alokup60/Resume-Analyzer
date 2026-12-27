@@ -16,6 +16,7 @@ Technical walkthroughs, architectural trade-offs, and interviewer Q&A guides for
 - [Users, profile & settings guide](users-profile-and-settings-guide.md) ([PDF](pdf/users-profile-and-settings-guide.pdf)) — covers `/api/v1/users/me`, Argon2id password change, cascading R2 + MongoDB account deletion, and live `ProfilePage`/`SettingsPage` wiring.
 - [Bot protection, rate limiting & Cloudflare Turnstile guide](bot-protection-and-turnstile-guide.md) ([PDF](pdf/bot-protection-and-turnstile-guide.pdf)) — covers defense-in-depth (`Argon2id`, `423` lockout, `429` rate limit, Turnstile `siteverify`), alternatives comparison (reCAPTCHA v2/v3, hCaptcha, Redis), and the React inline-callback re-render loop fix.
 - [Refresh-token rotation guide](refresh-token-rotation-guide.md) ([PDF](pdf/refresh-token-rotation-guide.pdf)) — covers `RefreshSessionModel` (SHA-256 hashes + TTL), `path`-scoped `HttpOnly` cookies, alternatives comparison, Google OAuth fix, and interview Q&As.
+- [Deployment & free-tier cloud architecture guide](deployment-and-stack-guide.md) ([PDF](pdf/deployment-and-stack-guide.pdf)) — covers Cloudflare Pages vs Vercel, Render vs Railway/EC2, the $0/month full-stack setup, production cookie/CORS checklist, and interview Q&As.
 
 ---
 

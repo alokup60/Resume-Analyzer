@@ -10,7 +10,7 @@ The frontend feature modules reflect the approved product capabilities and infor
 |---|---|---|
 | `auth/` | Registration, login, verification, reset, session UX, and `ProtectedRoute` | Implemented |
 | `dashboard/` | Overview metrics, recent analyses, roadmap progress, loading/empty/retry states, wired to `/api/v1/analyses` & `/api/v1/roadmaps/active` | Implemented |
-| `users/` | User profile and account information (`ProfilePage`, `SettingsPage` scaffolds) | Route scaffolds implemented |
+| `users/` | User profile editing, password change, theme settings, and account deletion wired to `/api/v1/users/me` | Implemented |
 | `resumes/` | Resume validation (`resumeValidation.ts`), `resumesApi.ts`, selection, and upload UI wired to `/api/v1/resumes` | Implemented (storage adapter ready) |
 | `targetRoles/` | `targetRolesApi.ts` wired to `/api/v1/target-roles` + custom role entry in `NewAnalysisPage` | Implemented |
 | `analyses/` | Three-step analysis lifecycle (`NewAnalysisPage`, `analysisWorkflow.ts`), `analysesApi.ts`, history (`AnalysisHistoryPage`), and live-capable results (`AnalysisOverviewPage`, `SkillsGapTab`, `LearningRoadmapTab`) | Implemented |

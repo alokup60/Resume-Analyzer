@@ -8,18 +8,24 @@ import {
   User,
 } from "lucide-react";
 
+import { usersApi } from "./usersApi.ts";
+
 interface ProfilePageProps {
   userName?: string;
   userEmail?: string;
+  onProfileUpdated?: (name: string) => void;
   onBackToDashboard?: () => void;
 }
 
 export function ProfilePage({
   userName = "Alok Raj Singh",
   userEmail = "alokrajsngh@gmail.com",
+  onProfileUpdated,
 }: ProfilePageProps = {}) {
   const [fullName, setFullName] = useState(userName);
+  const [isSaving, setIsSaving] = useState(false);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const email = userEmail;
 
   const initials = fullName
@@ -29,10 +35,30 @@ export function ProfilePage({
     .slice(0, 2)
     .join("");
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim()) return;
-    setSavedMessage("Profile changes saved.");
+    const trimmed = fullName.trim();
+    if (trimmed.length < 2) {
+      setErrorMessage("Name must be at least 2 characters.");
+      setSavedMessage(null);
+      return;
+    }
+
+    setIsSaving(true);
+    setErrorMessage(null);
+    setSavedMessage(null);
+    try {
+      const { user } = await usersApi.updateProfile(trimmed);
+      setFullName(user.name);
+      onProfileUpdated?.(user.name);
+      setSavedMessage("Profile changes saved.");
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : "Could not save profile changes.",
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -166,22 +192,34 @@ export function ProfilePage({
               </div>
             </div>
 
+            {errorMessage && (
+              <p
+                role="alert"
+                className="rounded-xl border border-(--status-error-border)/30 bg-(--status-error-bg) px-3.5 py-2.5 text-xs font-medium text-(--status-error-text)"
+              >
+                {errorMessage}
+              </p>
+            )}
+
             <div className="flex items-center justify-between pt-2">
               <button
                 type="button"
+                disabled={isSaving}
                 onClick={() => {
                   setFullName(userName);
                   setSavedMessage(null);
+                  setErrorMessage(null);
                 }}
-                className="rounded-xl border border-border-control bg-surface px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-surface-raised"
+                className="rounded-xl border border-border-control bg-surface px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-surface-raised disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="rounded-xl bg-brand-primary px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-deep"
+                disabled={isSaving}
+                className="rounded-xl bg-brand-primary px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-deep disabled:opacity-50"
               >
-                Save changes
+                {isSaving ? "Saving..." : "Save changes"}
               </button>
             </div>
           </form>

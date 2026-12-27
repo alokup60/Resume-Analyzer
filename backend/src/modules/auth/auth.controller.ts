@@ -9,9 +9,9 @@ import {
 } from "./auth.schema.js";
 import { AuthError, authService, verifyAuthToken } from "./auth.service.js";
 
-const COOKIE_NAME = "auth_token";
+export const AUTH_COOKIE_NAME = "auth_token";
 
-function getCookieOptions() {
+export function getCookieOptions() {
   return {
     httpOnly: true,
     sameSite: "lax" as const,
@@ -21,7 +21,7 @@ function getCookieOptions() {
 }
 
 function setAuthCookie(res: Response, token: string): void {
-  res.cookie(COOKIE_NAME, token, {
+  res.cookie(AUTH_COOKIE_NAME, token, {
     ...getCookieOptions(),
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
@@ -82,12 +82,12 @@ export const authController = {
   },
 
   logout(_req: Request, res: Response): void {
-    res.clearCookie(COOKIE_NAME, getCookieOptions());
+    res.clearCookie(AUTH_COOKIE_NAME, getCookieOptions());
     res.status(200).json({ message: "Logged out." });
   },
 
   async me(req: Request, res: Response): Promise<void> {
-    const token = req.cookies?.[COOKIE_NAME] as string | undefined;
+    const token = req.cookies?.[AUTH_COOKIE_NAME] as string | undefined;
     if (!token) {
       res.status(401).json({ message: "Not authenticated." });
       return;

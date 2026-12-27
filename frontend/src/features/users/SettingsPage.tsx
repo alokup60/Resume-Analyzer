@@ -8,17 +8,23 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+import { usersApi } from "./usersApi.ts";
+
 interface SettingsPageProps {
   onBackToDashboard?: () => void;
+  onAccountDeleted?: () => void;
 }
 
 type ThemeChoice = "system" | "light" | "dark";
 
-export function SettingsPage(_props: SettingsPageProps = {}) {
-  void _props;
+export function SettingsPage({ onAccountDeleted }: SettingsPageProps = {}) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [passwordMsg, setPasswordMsg] = useState<{
     type: "error" | "success";
     text: string;
@@ -50,7 +56,7 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
   const [learningReminders, setLearningReminders] = useState(true);
   const [productAnnouncements, setProductAnnouncements] = useState(false);
 
-  const handlePasswordSubmit = (e: FormEvent) => {
+  const handlePasswordSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!currentPassword || newPassword.length < 8) {
       setPasswordMsg({
@@ -66,13 +72,39 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
       });
       return;
     }
-    setPasswordMsg({
-      type: "success",
-      text: "Password updated. Other sessions will be signed out.",
-    });
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
+
+    setIsUpdatingPassword(true);
+    setPasswordMsg(null);
+    try {
+      const { message } = await usersApi.changePassword(currentPassword, newPassword);
+      setPasswordMsg({ type: "success", text: message });
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (err) {
+      setPasswordMsg({
+        type: "error",
+        text: err instanceof Error ? err.message : "Could not update password.",
+      });
+    } finally {
+      setIsUpdatingPassword(false);
+    }
+  };
+
+  const handleConfirmDeleteAccount = async () => {
+    setIsDeletingAccount(true);
+    setDeleteError(null);
+    try {
+      await usersApi.deleteAccount();
+      setIsDeleteModalOpen(false);
+      onAccountDeleted?.();
+    } catch (err) {
+      setDeleteError(
+        err instanceof Error ? err.message : "Could not delete account.",
+      );
+    } finally {
+      setIsDeletingAccount(false);
+    }
   };
 
   return (
@@ -371,6 +403,79 @@ export function SettingsPage(_props: SettingsPageProps = {}) {
           </div>
         </section>
       </div>
+
+      {/* Danger Zone: Delete Account */}
+      <section className="rounded-2xl border border-(--status-error-border)/40 bg-surface p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-(--status-error-bg) text-(--status-error)">
+              <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="type-section-heading text-primary">Delete account</h2>
+              <p className="type-caption mt-0.5 text-secondary">
+                Permanently delete your account, resumes, R2 files, analyses, and roadmaps.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={isUpdatingPassword}
+            onClick={() => {
+              setDeleteError(null);
+              setIsDeleteModalOpen(true);
+            }}
+            className="rounded-xl border border-(--status-error-border)/50 bg-(--status-error-bg) px-4 py-2 text-sm font-semibold text-(--status-error-text) transition-opacity hover:opacity-90"
+          >
+            Delete account
+          </button>
+        </div>
+      </section>
+
+      {isDeleteModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-account-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-border-subtle bg-surface p-6 shadow-xl">
+            <h2 id="delete-account-title" className="font-display text-lg font-bold text-primary">
+              Delete your account?
+            </h2>
+            <p className="mt-1.5 text-sm text-secondary">
+              This action cannot be undone. All your resumes, analyses, and roadmaps will be
+              permanently removed.
+            </p>
+            {deleteError && (
+              <p role="alert" className="mt-3 text-xs font-medium text-(--status-error-text)">
+                {deleteError}
+              </p>
+            )}
+            <div className="mt-5 flex justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={isDeletingAccount}
+                onClick={() => setIsDeleteModalOpen(false)}
+                className="rounded-xl border border-border-control bg-surface px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-raised disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeletingAccount}
+                onClick={() => {
+                  void handleConfirmDeleteAccount();
+                }}
+                className="rounded-xl bg-(--status-error) px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+              >
+                {isDeletingAccount ? "Deleting..." : "Confirm delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

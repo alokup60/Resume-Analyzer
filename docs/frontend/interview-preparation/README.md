@@ -13,6 +13,7 @@ Technical walkthroughs, architectural trade-offs, and interviewer Q&A guides for
 - [Full-stack API integration & roadmap persistence guide](live-api-and-roadmap-integration-guide.md) ([PDF](pdf/live-api-and-roadmap-integration-guide.pdf)) — covers `requireAuth`, magic-byte file verification, `analyses`/`target-roles`/`roadmaps` APIs, `apiClient.ts`, live `DashboardPage`/`AnalysisHistoryPage`/`RoadmapDetailPage` hydration, React 19 `set-state-in-effect` fixes, and common full-stack bugs.
 - [JWT config, Gemini AI & resume text extraction guide](jwt-gemini-and-extraction-guide.md) ([PDF](pdf/jwt-gemini-and-extraction-guide.pdf)) — covers `JWT_ACCESS_SECRET`, `COOKIE_DOMAIN` (`getCookieOptions`), Google Gemini (`gemini-3.5-flash-lite` + Zod validation), Cloudflare R2 adapter fallback, `pdf-parse`/`mammoth` extraction, and `15mb` payload/404 fixes.
 - [Cloudflare R2 storage migration guide](cloudflare-r2-storage-guide.md) ([PDF](pdf/cloudflare-r2-storage-guide.pdf)) — covers AWS S3 vs Cloudflare R2 trade-offs, `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`, `STORAGE_ENDPOINT` + `region: "auto"`, bucket `403 AccessDenied` troubleshooting, and offline test isolation.
+- [Users, profile & settings guide](users-profile-and-settings-guide.md) ([PDF](pdf/users-profile-and-settings-guide.pdf)) — covers `/api/v1/users/me`, Argon2id password change, cascading R2 + MongoDB account deletion, and live `ProfilePage`/`SettingsPage` wiring.
 
 ---
 

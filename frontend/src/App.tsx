@@ -357,9 +357,29 @@ function App() {
             />
           );
         case "profile":
-          return <ProfilePage onBackToDashboard={() => navigate("dashboard")} />;
+          return (
+            <ProfilePage
+              userName={currentUser?.name}
+              userEmail={currentUser?.email}
+              onProfileUpdated={(name) =>
+                setCurrentUser((prev) => (prev ? { ...prev, name } : prev))
+              }
+              onBackToDashboard={() => navigate("dashboard")}
+            />
+          );
         case "settings":
-          return <SettingsPage onBackToDashboard={() => navigate("dashboard")} />;
+          return (
+            <SettingsPage
+              onBackToDashboard={() => navigate("dashboard")}
+              onAccountDeleted={() => {
+                setCurrentUser(null);
+                setIsAuthenticated(false);
+                setLiveAnalyses([]);
+                setLiveRoadmap(null);
+                navigate("landing");
+              }}
+            />
+          );
       }
     };
 

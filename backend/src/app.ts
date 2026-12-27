@@ -7,6 +7,7 @@ import { authRouter } from "./modules/auth/auth.routes.js";
 import { resumesRouter } from "./modules/resumes/resumes.routes.js";
 import { roadmapsRouter } from "./modules/roadmaps/roadmaps.routes.js";
 import { targetRolesRouter } from "./modules/target-roles/targetRoles.routes.js";
+import { usersRouter } from "./modules/users/users.routes.js";
 
 // ==========Configures Express, middleware and routes==========
 
@@ -34,6 +35,7 @@ app.use("/api/v1/target-roles", targetRolesRouter);
 app.use("/api/v1/resumes", resumesRouter);
 app.use("/api/v1/analyses", analysesRouter);
 app.use("/api/v1/roadmaps", roadmapsRouter);
+app.use("/api/v1/users", usersRouter);
 
 // Health-check endpoint
 app.get("/api/v1/health", (_req, res) => {

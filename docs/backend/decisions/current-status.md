@@ -29,6 +29,7 @@ This page prevents structural folders from being confused with implemented funct
 | Resumes | `modules/resumes/` + `integrations/storage/storageAdapter.ts` | Owned resume CRUD (`GET`, `POST`, `DELETE`) with magic-byte verification, `pdf-parse`/`mammoth` text extraction, and Cloudflare R2 (`PutObject`/`DeleteObject` via `@aws-sdk/client-s3`) or local fallback |
 | Analyses | `modules/analyses/` + `integrations/ai/analysisEvaluator.ts` | Owned analysis snapshots (`GET`, `POST`, `DELETE`), Google Gemini AI evaluation (with deterministic fallback when `AI_API_KEY` is blank), 4 approved skill buckets |
 | Roadmaps | `modules/roadmaps/` | `GET /api/v1/roadmaps/active` & `PATCH` topic progress / pace / `resetToBaseline` with separate `baselineTopics` |
+| Users | `modules/users/` | `GET/PATCH /api/v1/users/me`, `PATCH /me/password`, and `DELETE /me` with cascading R2 + MongoDB cleanup |
 | Shared | `shared/errors/AppError.ts` | Shared `AppError` + `sendErrorResponse` helper |
 
 ## Still scaffolded / pending

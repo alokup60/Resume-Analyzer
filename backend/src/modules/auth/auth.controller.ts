@@ -16,10 +16,11 @@ export const AUTH_COOKIE_NAME = "auth_token";
 export const REFRESH_COOKIE_NAME = "refresh_token";
 
 export function getCookieOptions() {
+  const isProd = env.NODE_ENV === "production";
   return {
     httpOnly: true,
-    sameSite: "lax" as const,
-    secure: env.NODE_ENV === "production",
+    sameSite: (isProd ? "none" : "lax") as "none" | "lax",
+    secure: isProd,
     ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
   };
 }

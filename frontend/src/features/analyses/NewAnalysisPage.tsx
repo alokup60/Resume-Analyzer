@@ -5,6 +5,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  Download,
   FileText,
   Info,
   Loader2,
@@ -571,12 +572,39 @@ export function NewAnalysisPage({
                           </p>
                         </div>
                       </div>
-                      {selectedFile?.name === item.name && (
-                        <CheckCircle2
-                          className="h-4 w-4 text-(--status-success)"
-                          aria-hidden="true"
-                        />
-                      )}
+                      <div className="flex items-center gap-2">
+                        {!item.id.startsWith("saved-") && (
+                          <button
+                            type="button"
+                            aria-label={`Preview or download ${item.name}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void resumesApi
+                                .getDownloadUrl(item.id)
+                                .then(({ url }) => {
+                                  window.open(url, "_blank", "noopener,noreferrer");
+                                })
+                                .catch((err: unknown) => {
+                                  setFileError(
+                                    err instanceof Error
+                                      ? err.message
+                                      : "Could not open resume download link.",
+                                  );
+                                });
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg border border-border-subtle bg-surface px-2.5 py-1 text-xs font-semibold text-primary transition-colors hover:bg-surface-raised"
+                          >
+                            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Preview</span>
+                          </button>
+                        )}
+                        {selectedFile?.name === item.name && (
+                          <CheckCircle2
+                            className="h-4 w-4 text-(--status-success)"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </div>
                     </button>
                   ))}
                 </div>

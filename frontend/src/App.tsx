@@ -286,6 +286,7 @@ function App() {
 
     const liveHistoryRecords: AnalysisHistoryRecord[] = liveAnalyses.map((item) => ({
       id: item.id,
+      resumeId: item.resumeId,
       fileName: item.fileName,
       fileType: item.fileType,
       targetRole: item.targetRole,

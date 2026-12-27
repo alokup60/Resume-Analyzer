@@ -77,6 +77,7 @@ export async function submitAnalysisDraft(
 
   return {
     id: analysis.id,
+    resumeId: analysis.resumeId,
     fileName: analysis.fileName,
     fileType: analysis.fileType,
     targetRole: analysis.targetRole,

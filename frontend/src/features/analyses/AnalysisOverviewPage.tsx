@@ -4,15 +4,18 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronRight,
+  Download,
   Sparkles,
   TrendingUp,
 } from "lucide-react";
+import { resumesApi } from "../resumes/resumesApi.ts";
 import type { EvaluatedSkillItem } from "./analysesApi.ts";
 import { LearningRoadmapTab } from "./LearningRoadmapTab.tsx";
 import { SkillsGapTab } from "./SkillsGapTab.tsx";
 
 export interface AnalysisOverviewRecord {
   id: string;
+  resumeId?: string;
   fileName: string;
   fileType: "PDF" | "DOC";
   targetRole: string;
@@ -79,9 +82,26 @@ export function AnalysisOverviewPage({ record, onBack }: AnalysisOverviewPagePro
           </div>
         </div>
 
-        <div className="border-l border-border-subtle pl-4">
-          <p className="text-[11px] font-medium text-muted">Assessment ID</p>
-          <p className="text-xs font-semibold text-primary">ANL-2026-1208-0{record.id}</p>
+        <div className="flex items-center gap-4">
+          {record.resumeId && (
+            <button
+              type="button"
+              onClick={() => {
+                if (!record.resumeId) return;
+                void resumesApi.getDownloadUrl(record.resumeId).then(({ url }) => {
+                  window.open(url, "_blank", "noopener,noreferrer");
+                });
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border-control bg-surface px-3.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-surface-raised"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Preview / Download</span>
+            </button>
+          )}
+          <div className="border-l border-border-subtle pl-4">
+            <p className="text-[11px] font-medium text-muted">Assessment ID</p>
+            <p className="text-xs font-semibold text-primary">ANL-2026-1208-0{record.id}</p>
+          </div>
         </div>
       </div>
 

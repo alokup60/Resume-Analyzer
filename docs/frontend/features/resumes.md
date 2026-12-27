@@ -1,6 +1,6 @@
 # Resumes Feature — `features/resumes/`
 
-**Status:** Client-side file validation (`resumeValidation.ts`) and upload/saved-resume selection UI (integrated in `NewAnalysisPage`) implemented; backend upload endpoint and cloud storage integration are pending.
+**Status:** Client-side file validation (`resumeValidation.ts`), `resumesApi.ts` (including `getDownloadUrl`), upload/saved-resume selection UI with **Preview / Download** buttons (`NewAnalysisPage`, `AnalysisOverviewPage`), and backend Cloudflare R2 storage + `pdf-parse`/`mammoth` text extraction implemented.
 
 ## Purpose
 

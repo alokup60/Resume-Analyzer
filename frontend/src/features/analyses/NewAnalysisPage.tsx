@@ -12,6 +12,7 @@ import {
   Plus,
   RotateCcw,
   ShieldCheck,
+  Trash2,
   Upload,
   X,
 } from "lucide-react";
@@ -596,6 +597,36 @@ export function NewAnalysisPage({
                           >
                             <Download className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Preview</span>
+                          </button>
+                        )}
+                        {!item.id.startsWith("saved-") && (
+                          <button
+                            type="button"
+                            aria-label={`Delete ${item.name}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void resumesApi
+                                .deleteResume(item.id)
+                                .then(() => {
+                                  setSavedResumes((prev) =>
+                                    prev.filter((r) => r.id !== item.id),
+                                  );
+                                  if (selectedFile?.id === item.id) {
+                                    setSelectedFile(null);
+                                  }
+                                })
+                                .catch((err: unknown) => {
+                                  setFileError(
+                                    err instanceof Error
+                                      ? err.message
+                                      : "Could not delete resume.",
+                                  );
+                                });
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg border border-(--status-error-border)/40 bg-(--status-error-bg) px-2.5 py-1 text-xs font-semibold text-(--status-error-text) transition-opacity hover:opacity-90"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Delete</span>
                           </button>
                         )}
                         {selectedFile?.name === item.name && (

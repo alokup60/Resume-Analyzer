@@ -10,8 +10,10 @@ import {
   resetPasswordSchema,
 } from "./auth.schema.js";
 import { AuthError, authService, verifyAuthToken } from "./auth.service.js";
+import { refreshSessionService } from "./refreshSession.service.js";
 
 export const AUTH_COOKIE_NAME = "auth_token";
+export const REFRESH_COOKIE_NAME = "refresh_token";
 
 export function getCookieOptions() {
   return {
@@ -25,6 +27,14 @@ export function getCookieOptions() {
 function setAuthCookie(res: Response, token: string): void {
   res.cookie(AUTH_COOKIE_NAME, token, {
     ...getCookieOptions(),
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+}
+
+function setRefreshCookie(res: Response, token: string): void {
+  res.cookie(REFRESH_COOKIE_NAME, token, {
+    ...getCookieOptions(),
+    path: "/api/v1/auth/refresh",
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 }
@@ -48,6 +58,10 @@ export const authController = {
       await verifyTurnstileToken(parsed.data.turnstileToken, req.ip);
       const { user, token } = await authService.register(parsed.data);
       setAuthCookie(res, token);
+      if (env.NODE_ENV !== "test") {
+        const refreshToken = await refreshSessionService.issue(user.id);
+        setRefreshCookie(res, refreshToken);
+      }
       res.status(201).json({ user });
     } catch (err) {
       handleError(res, err);
@@ -64,6 +78,10 @@ export const authController = {
       await verifyTurnstileToken(parsed.data.turnstileToken, req.ip);
       const { user, token } = await authService.login(parsed.data);
       setAuthCookie(res, token);
+      if (env.NODE_ENV !== "test") {
+        const refreshToken = await refreshSessionService.issue(user.id);
+        setRefreshCookie(res, refreshToken);
+      }
       res.status(200).json({ user });
     } catch (err) {
       handleError(res, err);
@@ -79,14 +97,47 @@ export const authController = {
     try {
       const { user, token } = await authService.googleLogin(parsed.data.idToken);
       setAuthCookie(res, token);
+      if (env.NODE_ENV !== "test") {
+        const refreshToken = await refreshSessionService.issue(user.id);
+        setRefreshCookie(res, refreshToken);
+      }
       res.status(200).json({ user });
     } catch (err) {
       handleError(res, err);
     }
   },
 
-  logout(_req: Request, res: Response): void {
+  async refresh(req: Request, res: Response): Promise<void> {
+    const rawToken = req.cookies?.[REFRESH_COOKIE_NAME] as string | undefined;
+    if (!rawToken) {
+      res.status(401).json({ message: "Refresh token missing." });
+      return;
+    }
+
+    try {
+      const { user, accessToken, refreshToken } = await refreshSessionService.rotate(rawToken);
+      setAuthCookie(res, accessToken);
+      setRefreshCookie(res, refreshToken);
+      res.status(200).json({ user });
+    } catch (err) {
+      res.clearCookie(REFRESH_COOKIE_NAME, {
+        ...getCookieOptions(),
+        path: "/api/v1/auth/refresh",
+      });
+      handleError(res, err);
+    }
+  },
+
+  logout(req: Request, res: Response): void {
+    const rawRefresh = req.cookies?.[REFRESH_COOKIE_NAME] as string | undefined;
+    if (rawRefresh) {
+      void refreshSessionService.revoke(rawRefresh);
+    }
     res.clearCookie(AUTH_COOKIE_NAME, getCookieOptions());
+    res.clearCookie(REFRESH_COOKIE_NAME, {
+      ...getCookieOptions(),
+      path: "/api/v1/auth/refresh",
+    });
     res.status(200).json({ message: "Logged out." });
   },
 

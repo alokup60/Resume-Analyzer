@@ -63,6 +63,12 @@ export const authApi = {
     });
   },
 
+  refresh() {
+    return request<{ user: AuthUser }>("/refresh", {
+      method: "POST",
+    });
+  },
+
   forgotPassword(email: string, turnstileToken?: string) {
     return request<{ message: string }>("/forgot-password", {
       method: "POST",

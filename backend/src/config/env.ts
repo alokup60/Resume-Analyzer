@@ -63,6 +63,8 @@ const envSchema = z
     R2_ACCESS_KEY_ID: optionalNonEmptyString,
 
     R2_SECRET_ACCESS_KEY: optionalNonEmptyString,
+
+    TURNSTILE_SECRET_KEY: optionalNonEmptyString,
   })
   .superRefine((data, ctx) => {
     const resolvedJwtSecret = data.JWT_ACCESS_SECRET ?? data.JWT_SECRET;

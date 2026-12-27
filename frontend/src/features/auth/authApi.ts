@@ -30,14 +30,14 @@ async function request<T>(
 }
 
 export const authApi = {
-  register(input: { name: string; email: string; password: string }) {
+  register(input: { name: string; email: string; password: string; turnstileToken?: string }) {
     return request<{ user: AuthUser }>("/register", {
       method: "POST",
       body: JSON.stringify(input),
     });
   },
 
-  login(input: { email: string; password: string }) {
+  login(input: { email: string; password: string; turnstileToken?: string }) {
     return request<{ user: AuthUser }>("/login", {
       method: "POST",
       body: JSON.stringify(input),
@@ -63,10 +63,10 @@ export const authApi = {
     });
   },
 
-  forgotPassword(email: string) {
+  forgotPassword(email: string, turnstileToken?: string) {
     return request<{ message: string }>("/forgot-password", {
       method: "POST",
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, turnstileToken }),
     });
   },
 

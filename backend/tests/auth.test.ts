@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import { app } from "../src/app.js";
+import { env } from "../src/config/env.js";
 import { authRepository } from "../src/modules/auth/auth.repository.js";
 import type { UserDocument } from "../src/modules/auth/auth.model.js";
 import type { AuthProvider } from "../src/modules/auth/auth.types.js";
@@ -21,6 +22,7 @@ interface StoredUser {
 
 describe("Auth API routes (/api/v1/auth)", () => {
   const users = new Map<string, StoredUser>();
+  const originalTurnstileSecret = env.TURNSTILE_SECRET_KEY;
   let nextId = 1;
 
   function makeUserDoc(data: {
@@ -46,6 +48,7 @@ describe("Auth API routes (/api/v1/auth)", () => {
   }
 
   beforeEach(() => {
+    env.TURNSTILE_SECRET_KEY = undefined;
     users.clear();
     nextId = 1;
     vi.restoreAllMocks();
@@ -75,6 +78,10 @@ describe("Auth API routes (/api/v1/auth)", () => {
     });
     vi.spyOn(authRepository, "createUser").mockImplementation(async (data) => makeUserDoc(data));
     vi.spyOn(authRepository, "saveUser").mockImplementation(async (user) => user);
+  });
+
+  afterEach(() => {
+    env.TURNSTILE_SECRET_KEY = originalTurnstileSecret;
   });
 
   it("registers a new user, sets an HttpOnly auth_token cookie, verifies /me, and logs out", async () => {

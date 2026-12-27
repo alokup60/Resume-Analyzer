@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { authApi, type AuthUser } from "./authApi.ts";
 import { GoogleAuthButton } from "./GoogleAuthButton.tsx";
+import { TurnstileWidget } from "./TurnstileWidget.tsx";
 
 interface SignInFormProps {
   onSwitchToSignUp: () => void;
@@ -16,6 +17,7 @@ export function SignInForm({ onSwitchToSignUp, onSuccess }: SignInFormProps) {
   const [forgotSent, setForgotSent] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState("");
 
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
@@ -32,7 +34,11 @@ export function SignInForm({ onSwitchToSignUp, onSuccess }: SignInFormProps) {
     setError(null);
     setIsSubmitting(true);
     try {
-      const { user } = await authApi.login({ email, password });
+      const { user } = await authApi.login({
+        email,
+        password,
+        turnstileToken: turnstileToken || undefined,
+      });
       onSuccess?.(user);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to log in.");
@@ -50,7 +56,7 @@ export function SignInForm({ onSwitchToSignUp, onSuccess }: SignInFormProps) {
     setError(null);
     setIsSubmitting(true);
     try {
-      const { message } = await authApi.forgotPassword(email);
+      const { message } = await authApi.forgotPassword(email, turnstileToken || undefined);
       setForgotSent(message);
     } catch (err) {
       setError(
@@ -228,6 +234,11 @@ export function SignInForm({ onSwitchToSignUp, onSuccess }: SignInFormProps) {
       </div>
 
       {/* Primary CTA */}
+      <TurnstileWidget
+        onVerify={(token) => setTurnstileToken(token)}
+        onExpire={() => setTurnstileToken("")}
+      />
+
       <button
         type="submit"
         disabled={isSubmitting}

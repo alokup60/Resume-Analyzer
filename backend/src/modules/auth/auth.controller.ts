@@ -1,5 +1,7 @@
 import type { Request, Response } from "express";
 import { env } from "../../config/env.js";
+import { verifyTurnstileToken } from "../../integrations/security/turnstile.js";
+import { AppError } from "../../shared/errors/AppError.js";
 import {
   forgotPasswordSchema,
   googleAuthSchema,
@@ -28,7 +30,7 @@ function setAuthCookie(res: Response, token: string): void {
 }
 
 function handleError(res: Response, err: unknown): void {
-  if (err instanceof AuthError) {
+  if (err instanceof AuthError || err instanceof AppError) {
     res.status(err.statusCode).json({ message: err.message });
     return;
   }
@@ -43,6 +45,7 @@ export const authController = {
       return;
     }
     try {
+      await verifyTurnstileToken(parsed.data.turnstileToken, req.ip);
       const { user, token } = await authService.register(parsed.data);
       setAuthCookie(res, token);
       res.status(201).json({ user });
@@ -58,6 +61,7 @@ export const authController = {
       return;
     }
     try {
+      await verifyTurnstileToken(parsed.data.turnstileToken, req.ip);
       const { user, token } = await authService.login(parsed.data);
       setAuthCookie(res, token);
       res.status(200).json({ user });
@@ -108,6 +112,7 @@ export const authController = {
       return;
     }
     try {
+      await verifyTurnstileToken(parsed.data.turnstileToken, req.ip);
       await authService.forgotPassword(parsed.data.email);
       res.status(200).json({
         message: "If an account exists for that email, a reset link has been sent.",

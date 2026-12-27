@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { authApi, type AuthUser } from "./authApi.ts";
 import { GoogleAuthButton } from "./GoogleAuthButton.tsx";
+import { TurnstileWidget } from "./TurnstileWidget.tsx";
 
 interface SignUpFormProps {
   onSwitchToSignIn: () => void;
@@ -33,6 +34,7 @@ export function SignUpForm({ onSwitchToSignIn, onSuccess }: SignUpFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState("");
 
   const strength = getPasswordStrength(password);
 
@@ -61,6 +63,7 @@ export function SignUpForm({ onSwitchToSignIn, onSuccess }: SignUpFormProps) {
         name: name.trim(),
         email,
         password,
+        turnstileToken: turnstileToken || undefined,
       });
       onSuccess?.(user);
     } catch (err) {
@@ -228,6 +231,11 @@ export function SignUpForm({ onSwitchToSignIn, onSuccess }: SignUpFormProps) {
       </div>
 
       {/* Social OAuth */}
+      <TurnstileWidget
+        onVerify={(token) => setTurnstileToken(token)}
+        onExpire={() => setTurnstileToken("")}
+      />
+
       <div className="grid grid-cols-1 gap-3">
         <GoogleAuthButton onSuccess={onSuccess} onError={setError} />
       </div>

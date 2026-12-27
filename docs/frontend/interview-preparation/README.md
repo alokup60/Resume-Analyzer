@@ -14,6 +14,7 @@ Technical walkthroughs, architectural trade-offs, and interviewer Q&A guides for
 - [JWT config, Gemini AI & resume text extraction guide](jwt-gemini-and-extraction-guide.md) ([PDF](pdf/jwt-gemini-and-extraction-guide.pdf)) — covers `JWT_ACCESS_SECRET`, `COOKIE_DOMAIN` (`getCookieOptions`), Google Gemini (`gemini-3.5-flash-lite` + Zod validation), Cloudflare R2 adapter fallback, `pdf-parse`/`mammoth` extraction, and `15mb` payload/404 fixes.
 - [Cloudflare R2 storage migration guide](cloudflare-r2-storage-guide.md) ([PDF](pdf/cloudflare-r2-storage-guide.pdf)) — covers AWS S3 vs Cloudflare R2 trade-offs, `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`, `STORAGE_ENDPOINT` + `region: "auto"`, bucket `403 AccessDenied` troubleshooting, and offline test isolation.
 - [Users, profile & settings guide](users-profile-and-settings-guide.md) ([PDF](pdf/users-profile-and-settings-guide.pdf)) — covers `/api/v1/users/me`, Argon2id password change, cascading R2 + MongoDB account deletion, and live `ProfilePage`/`SettingsPage` wiring.
+- [Bot protection, rate limiting & Cloudflare Turnstile guide](bot-protection-and-turnstile-guide.md) ([PDF](pdf/bot-protection-and-turnstile-guide.pdf)) — covers defense-in-depth (`Argon2id`, `423` lockout, `429` rate limit, Turnstile `siteverify`), alternatives comparison (reCAPTCHA v2/v3, hCaptcha, Redis), and the React inline-callback re-render loop fix.
 
 ---
 

@@ -45,4 +45,19 @@ export const resumesController = {
       sendErrorResponse(res, err);
     }
   },
+
+  async download(req: Request, res: Response): Promise<void> {
+    try {
+      const { userId } = getAuthContext(res);
+      const resumeId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      if (!resumeId) {
+        res.status(400).json({ message: "Resume ID is required." });
+        return;
+      }
+      const data = await resumesService.getDownloadUrl(userId, resumeId);
+      res.status(200).json(data);
+    } catch (err) {
+      sendErrorResponse(res, err);
+    }
+  },
 };

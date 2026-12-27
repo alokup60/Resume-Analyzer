@@ -7,4 +7,5 @@ export const resumesRouter = Router();
 resumesRouter.use(requireAuth);
 resumesRouter.get("/", resumesController.list);
 resumesRouter.post("/", resumesController.create);
+resumesRouter.get("/:id/download", resumesController.download);
 resumesRouter.delete("/:id", resumesController.remove);

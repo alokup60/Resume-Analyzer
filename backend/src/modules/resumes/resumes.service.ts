@@ -130,4 +130,21 @@ export const resumesService = {
     }
     await storageAdapter.deleteResumeObject(deleted.storageKey);
   },
+
+  async getDownloadUrl(
+    userId: string,
+    resumeId: string,
+  ): Promise<{ url: string; fileName: string; expiresInSeconds: number }> {
+    const resume = await resumesRepository.findByIdForUser(resumeId, userId);
+    if (!resume) {
+      throw new AppError("Resume not found.", 404);
+    }
+    const expiresInSeconds = 300;
+    const url = await storageAdapter.getSignedDownloadUrl(
+      resume.storageKey,
+      resume.fileName,
+      expiresInSeconds,
+    );
+    return { url, fileName: resume.fileName, expiresInSeconds };
+  },
 };

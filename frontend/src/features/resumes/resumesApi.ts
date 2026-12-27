@@ -44,4 +44,11 @@ export const resumesApi = {
       method: "DELETE",
     });
   },
+
+  getDownloadUrl(id: string) {
+    return apiRequest<{ url: string; fileName: string; expiresInSeconds: number }>(
+      `/resumes/${encodeURIComponent(id)}/download`,
+      { method: "GET" },
+    );
+  },
 };

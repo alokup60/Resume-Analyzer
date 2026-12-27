@@ -50,9 +50,13 @@ Because storage is isolated behind `storageAdapter.ts`, switching between AWS S3
 
 ## 4. High-Probability Interviewer Q&As
 
-1. **Why use `@aws-sdk/client-s3` with Cloudflare R2?**
-   - R2 implements the S3 API, so using the standard AWS SDK v3 with a custom `endpoint` and `region: "auto"` avoids vendor lock-in and keeps future migrations trivial.
-2. **How did you isolate R2 from automated tests?**
+1. **Why use `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner` when you don't use AWS?**
+   - We do **not** use Amazon AWS services, accounts, or billing — every file goes strictly to Cloudflare R2 (`https://<ACCOUNT_ID>.r2.cloudflarestorage.com`). Because R2 implements the S3 API protocol, Cloudflare's own documentation recommends the open-source AWS SDK v3 client (with `endpoint: STORAGE_ENDPOINT` and `region: "auto"`). It signs requests using our R2 keys and keeps the codebase portable across S3-compatible providers (R2, MinIO, Backblaze B2, AWS S3).
+2. **How do signed resume downloads work securely?**
+   - `GET /api/v1/resumes/:id/download` checks `requireAuth` and `findByIdForUser(resumeId, userId)` first, then uses `getSignedUrl()` + `GetObjectCommand` to return a short-lived (`300s`) pre-signed URL with `inline` `ResponseContentDisposition`. The bucket stays 100% private.
+3. **How did you isolate R2 from automated tests?**
    - `integrations.test.ts` mocks `S3Client.prototype.send` to verify `PutObjectCommand` / `DeleteObjectCommand`, and `analysesAndResumes.test.ts` forces `env.STORAGE_PROVIDER = "local"` in `beforeEach` so CI never requires live cloud credentials.
-3. **Why choose Account API Tokens over User API Tokens in Cloudflare?**
+4. **Why choose Account API Tokens over User API Tokens in Cloudflare?**
    - Account API tokens belong to the application/account rather than an individual team member, so production uploads keep working if team access changes.
+5. **How do you guarantee User B can never view, download, or delete User A's resume (IDOR prevention)?**
+   - Every protected route reads `userId` strictly from the verified `HttpOnly` JWT cookie (`requireAuth.ts`), never from `req.body` or query params. All MongoDB repository queries scope by `{ _id: id, userId }`, returning `404 Not Found` on mismatches. In Cloudflare R2, the bucket stays completely private, objects live under `resumes/<userId>/<uuid>-<filename>`, and `GET /api/v1/resumes/:id/download` checks MongoDB ownership *before* generating a 5-minute (`300s`) pre-signed URL.

@@ -1,6 +1,12 @@
 import crypto from "node:crypto";
 import path from "node:path";
-import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { env } from "../../config/env.js";
 import { AppError } from "../../shared/errors/AppError.js";
 
@@ -101,6 +107,28 @@ export const storageAdapter = {
       );
     } catch {
       throw new AppError("Failed to remove resume object from Cloudflare R2.", 502);
+    }
+  },
+
+  async getSignedDownloadUrl(
+    storageKey: string,
+    fileName: string,
+    expiresInSeconds = 300,
+  ): Promise<string> {
+    if (!isR2Configured() || !env.STORAGE_BUCKET || !env.STORAGE_ENDPOINT) {
+      throw new AppError("Signed downloads require Cloudflare R2 storage to be enabled.", 400);
+    }
+
+    try {
+      const client = getR2Client();
+      const command = new GetObjectCommand({
+        Bucket: env.STORAGE_BUCKET,
+        Key: storageKey,
+        ResponseContentDisposition: `inline; filename="${fileName.replace(/["\\\r\n]/g, "_")}"`,
+      });
+      return await getSignedUrl(client, command, { expiresIn: expiresInSeconds });
+    } catch {
+      throw new AppError("Failed to generate resume download link.", 502);
     }
   },
 };

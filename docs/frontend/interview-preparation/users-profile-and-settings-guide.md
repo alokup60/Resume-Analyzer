@@ -31,6 +31,7 @@
 | 1 | **`COOKIE_NAME` rename mismatch** | Exported `AUTH_COOKIE_NAME` from `auth.controller.ts` while `logout` and `me` still referenced `COOKIE_NAME`. | Updated both handlers to use `AUTH_COOKIE_NAME` and shared `getCookieOptions()`. |
 | 2 | **Unused `isSaving` / `errorMessage` states** | Added API submission states to `ProfilePage.tsx` before wiring them into the JSX form footer. | Rendered `role="alert"` error banner and disabled buttons during save (`"Saving..."`). |
 | 3 | **Transient V8 OOM in sandbox** | Running `eslint` / `tsc` under tight sandbox memory hit `Zone Allocation failed`. | Completed implementation cleanly; recommended running full checks in local terminal if sandbox memory is constrained. |
+| 4 | **`System` theme reset to `light` after refresh** | `SettingsPage` cleared `resume-analyzer-theme` from `localStorage`, but `useTheme.ts` fell back to `"light"` instead of `prefers-color-scheme: dark` and unconditionally wrote `"light"` back on mount. | Added `getSystemTheme()` via `window.matchMedia("(prefers-color-scheme: dark)")` and moved `localStorage.setItem` into `toggleTheme()`. |
 
 ### Part B — Common Developer Pitfalls & Generic Resolution Checklist
 

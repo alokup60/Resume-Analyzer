@@ -12,7 +12,7 @@ All global styles live in `frontend/src/styles/` and are imported in order by `f
 |---|---|---|
 | `tokens.css` | Radii (`--radius-*`), shadows (`--shadow-*`), motion (`--transition-*`) | Colors, font sizes |
 | `theme.css` | Light & dark brand/surface/text/status color tokens (`:root` + `:root[data-theme="dark"]`) | Component layout CSS |
-| `typography.css` | Responsive font scale classes (`.type-hero`, `.type-page-title`, `.type-section-title`, `.type-card-title`, `.type-body`, `.type-body-sm`, `.type-caption`, `.type-eyebrow`) | Colors, spacing |
+| `typography.css` | Responsive font scale classes (`.type-hero`, `.type-page-title`, `.type-section-title`, `.type-card-title`, `.type-body`, `.type-body-sm`, `.type-caption`, `.type-eyebrow`, `.type-micro`) | Colors, spacing |
 | `components.css` | Reusable semantic `@layer components` helpers (`.ui-card`, `.ui-card-interactive`, `.ui-card-raised`, `.ui-card-danger`, `.ui-focus-ring`, `.ui-input-surface`) | One-off page tweaks |
 
 ---
@@ -37,6 +37,8 @@ Always apply a `.type-*` class from `frontend/src/styles/typography.css` instead
 - **Body copy:** `.type-body` or `.type-body-sm`
 - **Metadata / pills / helper text:** `.type-caption`
 - **Form labels / uppercase eyebrows:** `.type-eyebrow`
+- **Compact status pills / micro badges (`10px`):** `.type-micro` (never use arbitrary `text-[10px]` / `text-[11px]`!)
+- **Tailwind v4 override note:** Because `.type-*` classes live inside `@layer components`, use `!` (e.g. `!font-semibold`) whenever intentionally overriding a weight or size already set by `.type-*`.
 
 ---
 
@@ -49,9 +51,13 @@ Before writing raw JSX buttons, cards, badges, banners, modals, or inputs, impor
   - `<Badge tone="info | success | warning | error | pending">`
   - `<Card variant="surface | raised | danger" padded?>`
   - `<Alert tone="info | success | warning | error">`
-  - `<Modal isOpen onClose title description? footer?>`
+  - `<Modal isOpen onClose title description? footer?>` (includes `Escape` close, `Tab` focus trap, and focus restoration)
+  - `<CommandPalette items>` (`Ctrl+K` / `Cmd+K` quick navigation)
 - **`frontend/src/components/forms/index.ts`**
   - `<Input id label error? helperText? rightIcon?>`
+  - `<Select id label? value options onChange variant="default | pill" size="xs | sm | md">` — **never use native OS `<select>` popups.** Custom dropdowns must auto-close on `scroll`, `resize`, `blur`, `Escape`, and outside click, and use `min-w-0 truncate` so labels never overflow.
+
+**Contrast note:** For toggle/pill buttons, always use `variant="secondary"` (bordered) for inactive states rather than borderless `variant="ghost"`, and pair semantic `status-*-bg` / `status-*-text` / `status-*-border` tokens for active states.
 
 **Rule:** Only create a new shared primitive when the same pattern appears in **3 or more places**.
 
@@ -68,8 +74,9 @@ Before writing raw JSX buttons, cards, badges, banners, modals, or inputs, impor
 
 ## 6. Pre-Commit Checklist for Any UI Change
 
-1. Uses existing `<Button>`, `<Badge>`, `<Card>`, `<Alert>`, `<Modal>`, `<Input>` where applicable.
-2. Uses `.type-*` classes from `typography.css`.
-3. Zero raw hex/RGB classes and zero mint text.
+1. Uses existing `<Button>`, `<Badge>`, `<Card>`, `<Alert>`, `<Modal>`, `<Input>`, `<Select>` where applicable (no native `<select>`).
+2. Uses `.type-*` classes from `typography.css` (zero arbitrary `text-[10px]` / `text-[11px]`).
+3. Zero raw hex/RGB classes, zero mint text, and verified WCAG contrast on active/inactive states.
 4. Verified in both **light** and **dark** themes.
-5. `pnpm --filter @resume-analyzer/frontend lint` (`--max-warnings 0`) and `build` pass cleanly.
+5. Work on `dev` branch (Preview deployments = `None` on Cloudflare Pages); merge `dev` → `master` to deploy live.
+6. `pnpm --filter @resume-analyzer/frontend lint` (`--max-warnings 0`) and `build` pass cleanly.

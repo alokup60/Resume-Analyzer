@@ -7,7 +7,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { apiRequest } from "../../services/api/apiClient.ts";
-import { Badge, Button, Card } from "../../components/ui/index.ts";
+import { Alert, Badge, Button, Card } from "../../components/ui/index.ts";
 import { Select } from "../../components/forms/index.ts";
 
 interface RoleApiSkill {
@@ -96,6 +96,15 @@ export function LearningRoadmapTab({ targetRole }: LearningRoadmapTabProps = {})
   );
   const [duration, setDuration] = useState("8 weeks");
   const [weeklyPace, setWeeklyPace] = useState("5 hours / week");
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
+
+  const handleResetBaseline = () => {
+    setPlanVersion("baseline");
+    setDuration("8 weeks");
+    setWeeklyPace("5 hours / week");
+    setTopics((prev) => prev.map((t) => ({ ...t, status: "NOT STARTED" })));
+    setResetNotice("Roadmap reset to baseline.");
+  };
 
   useEffect(() => {
     if (!targetRole) return;
@@ -470,15 +479,15 @@ export function LearningRoadmapTab({ targetRole }: LearningRoadmapTabProps = {})
               variant="secondary"
               size="sm"
               className="mt-4 w-full"
-              onClick={() => {
-                setPlanVersion("baseline");
-                setTopics((prev) =>
-                  prev.map((t) => ({ ...t, status: "NOT STARTED" })),
-                );
-              }}
+              onClick={handleResetBaseline}
             >
               Reset to baseline
             </Button>
+            {resetNotice && (
+              <Alert tone="success" className="mt-3">
+                {resetNotice}
+              </Alert>
+            )}
           </Card>
 
           {/* Suggested next topic */}

@@ -63,4 +63,13 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
+
+  .type-micro {
+    font-family: var(--font-body-stack);
+    font-size: 0.625rem;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
 }

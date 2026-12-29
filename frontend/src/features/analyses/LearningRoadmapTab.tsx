@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
-  ChevronDown,
   Clock,
   RefreshCw,
   SlidersHorizontal,
   TrendingUp,
 } from "lucide-react";
 import { apiRequest } from "../../services/api/apiClient.ts";
+import { Badge, Button, Card } from "../../components/ui/index.ts";
+import { Select } from "../../components/forms/index.ts";
 
 interface RoleApiSkill {
   name: string;
@@ -162,49 +163,57 @@ export function LearningRoadmapTab({ targetRole }: LearningRoadmapTabProps = {})
     <div className="space-y-6">
       {/* Plan Version Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5 text-xs">
-          <span className="font-semibold tracking-wide text-muted uppercase">
+        <div className="type-caption flex flex-wrap items-center gap-2.5">
+          <span className="type-eyebrow text-muted">
             Plan version
           </span>
-          <button
-            type="button"
+          <Button
+            size="sm"
+            variant="secondary"
             onClick={() => setPlanVersion("baseline")}
-            className={`rounded-full border px-3 py-1 font-semibold transition-colors ${planVersion === "baseline"
-                ? "border-(--status-warning-border)/40 bg-(--status-warning-bg) text-(--status-warning-text)"
-                : "border-border-subtle bg-surface text-secondary"
+            className={`!rounded-full !py-1 ${planVersion === "baseline"
+              ? "!border-status-warning-border !bg-status-warning-bg !text-status-warning-text"
+              : ""
               }`}
           >
             AI BASELINE
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
             onClick={() => setPlanVersion("edits")}
-            className={`rounded-full border px-3 py-1 font-semibold transition-colors ${planVersion === "edits"
-                ? "border-brand-primary bg-brand-primary/10 text-brand-primary"
-                : "border-border-subtle bg-surface text-secondary"
+            className={`!rounded-full !py-1 ${planVersion === "edits"
+              ? "!border-status-info-border !bg-status-info-bg !text-status-info-text"
+              : ""
               }`}
           >
             YOUR EDITS
-          </button>
+          </Button>
           <span className="hidden text-muted sm:inline">
             Baseline preserved separately from your custom changes.
           </span>
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
+          <Button
+            size="sm"
+            variant="secondary"
             onClick={() => setPlanVersion("edits")}
-            className="rounded-xl border border-border-control bg-surface px-3.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-surface-raised"
           >
             Customize plan
-          </button>
-          <button
-            type="button"
-            className="rounded-xl bg-brand-primary px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-deep"
+          </Button>
+          <Button
+            size="sm"
+            variant="primary"
+            onClick={() => {
+              setPlanVersion("baseline");
+              setTopics((prev) =>
+                prev.map((t) => ({ ...t, status: "NOT STARTED" })),
+              );
+            }}
           >
-            Preview regeneration
-          </button>
+            Reset baseline
+          </Button>
         </div>
       </div>
 
@@ -212,14 +221,14 @@ export function LearningRoadmapTab({ targetRole }: LearningRoadmapTabProps = {})
       <section className="rounded-2xl border border-border-subtle bg-surface p-6">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_auto]">
           <div>
-            <p className="text-[11px] font-semibold tracking-wide text-muted uppercase">
+            <p className="type-eyebrow text-muted">
               Your roadmap progress
             </p>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="font-display text-3xl font-bold text-primary">
+              <span className="type-page-title text-primary">
                 {stats.percent}%
               </span>
-              <span className="text-xs text-secondary">completed</span>
+              <span className="type-caption text-secondary">completed</span>
             </div>
             <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-canvas">
               <div
@@ -227,7 +236,7 @@ export function LearningRoadmapTab({ targetRole }: LearningRoadmapTabProps = {})
                 style={{ width: `${stats.percent}%` }}
               />
             </div>
-            <p className="mt-2 text-xs text-muted">
+            <p className="type-caption mt-2 text-muted">
               Progress updates when you manually mark a topic In Progress or
               Completed.
             </p>
@@ -235,33 +244,33 @@ export function LearningRoadmapTab({ targetRole }: LearningRoadmapTabProps = {})
 
           <div className="grid grid-cols-4 gap-6 border-t border-border-subtle pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
             <div>
-              <p className="font-display text-xl font-bold text-primary">
+              <p className="type-section-title text-primary">
                 {totalTopicsCount}
               </p>
-              <p className="text-xs text-muted">Total topics</p>
+              <p className="type-caption text-muted">Total topics</p>
             </div>
             <div>
-              <p className="font-display text-xl font-bold text-primary">
+              <p className="type-section-title text-primary">
                 {stats.completed}
               </p>
-              <p className="text-xs text-muted">Completed</p>
+              <p className="type-caption text-muted">Completed</p>
             </div>
             <div>
-              <p className="font-display text-xl font-bold text-primary">
+              <p className="type-section-title text-primary">
                 {stats.inProgress}
               </p>
-              <p className="text-xs text-muted">In progress</p>
+              <p className="type-caption text-muted">In progress</p>
             </div>
             <div>
-              <p className="font-display text-xl font-bold text-primary">
+              <p className="type-section-title text-primary">
                 {stats.notStarted}
               </p>
-              <p className="text-xs text-muted">Not started</p>
+              <p className="type-caption text-muted">Not started</p>
             </div>
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-3 text-xs text-secondary">
+        <div className="type-caption mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-3 text-secondary">
           <div className="flex flex-wrap items-center gap-5">
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5 text-brand-primary" aria-hidden="true" />
@@ -290,7 +299,7 @@ export function LearningRoadmapTab({ targetRole }: LearningRoadmapTabProps = {})
                 {totalTopicsCount} topics · organized into learning stages
               </p>
             </div>
-            <span className="rounded-full border border-border-subtle bg-surface px-3 py-1 text-[11px] font-semibold text-secondary">
+            <span className="type-caption rounded-full border border-border-subtle bg-surface px-3 py-1 !font-semibold text-secondary">
               FIRST INCOMPLETE
             </span>
           </div>
@@ -303,15 +312,15 @@ export function LearningRoadmapTab({ targetRole }: LearningRoadmapTabProps = {})
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <h3 className="font-display text-sm font-bold text-primary">
+                  <h3 className="type-card-title text-primary">
                     {targetRole ? `Stage 1 · ${targetRole} foundations` : "Stage 1 · Core foundations"}
                   </h3>
-                  <p className="text-xs text-muted">
+                  <p className="type-caption text-muted">
                     {duration} · {totalTopicsCount} topics
                   </p>
                 </div>
               </div>
-              <span className="rounded-full border border-border-subtle bg-surface-raised px-2.5 py-0.5 text-[10px] font-semibold text-secondary">
+              <span className="type-caption rounded-full border border-border-subtle bg-surface-raised px-2.5 py-0.5 !font-semibold text-secondary">
                 NOT STARTED
               </span>
             </div>
@@ -324,59 +333,58 @@ export function LearningRoadmapTab({ targetRole }: LearningRoadmapTabProps = {})
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border-subtle bg-surface text-xs font-semibold text-secondary">
+                      <span className="type-caption flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border-subtle bg-surface !font-semibold text-secondary">
                         {topic.id}
                       </span>
                       <div>
-                        <p className="text-sm font-semibold text-primary">
+                        <p className="type-body-sm !font-semibold text-primary">
                           {topic.title}
                         </p>
-                        <p className="text-xs text-muted">
+                        <p className="type-caption text-muted">
                           {topic.outcomes ? topic.description : topic.stage}
                         </p>
                       </div>
                     </div>
 
-                    <select
+                    <Select
+                      variant="pill"
+                      size="xs"
                       aria-label={`Status for ${topic.title}`}
                       value={topic.status}
-                      onChange={(e) =>
-                        handleStatusChange(
-                          topic.id,
-                          e.target.value as TopicStatus,
-                        )
+                      onChange={(nextValue) =>
+                        handleStatusChange(topic.id, nextValue as TopicStatus)
                       }
-                      className="rounded-full border border-border-subtle bg-surface px-3 py-1 text-[11px] font-semibold text-secondary focus:border-(--focus-indicator) focus:outline-none"
-                    >
-                      <option value="NOT STARTED">NOT STARTED</option>
-                      <option value="IN PROGRESS">IN PROGRESS</option>
-                      <option value="COMPLETED">COMPLETED</option>
-                    </select>
+                      options={[
+                        { value: "NOT STARTED", label: "NOT STARTED" },
+                        { value: "IN PROGRESS", label: "IN PROGRESS" },
+                        { value: "COMPLETED", label: "COMPLETED" },
+                      ]}
+                    />
                   </div>
 
                   {topic.outcomes && topic.resources && (
                     <div className="mt-4 grid grid-cols-1 gap-4 border-t border-border-subtle pt-4 sm:grid-cols-2">
                       <div>
-                        <p className="text-[10px] font-semibold tracking-wide text-muted uppercase">
+                        <p className="type-eyebrow text-muted">
                           Learning outcomes
                         </p>
-                        <ul className="mt-2 space-y-1.5 text-xs text-secondary">
+                        <ul className="type-caption mt-2 space-y-1.5 text-secondary">
                           {topic.outcomes.map((o) => (
                             <li key={o}>• {o}</li>
                           ))}
                         </ul>
                       </div>
                       <div>
-                        <p className="text-[10px] font-semibold tracking-wide text-muted uppercase">
+                        <p className="type-eyebrow text-muted">
                           Resources
                         </p>
-                        <div className="mt-2 space-y-2 text-xs">
+                        <div className="type-caption mt-2 space-y-2">
                           {topic.resources.map((res) => (
                             <div key={res.label} className="flex items-center gap-2">
                               <span
-                                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${res.type === "FREE"
-                                    ? "bg-(--status-success-bg) text-(--status-success-text)"
-                                    : "bg-(--status-warning-bg) text-(--status-warning-text)"
+                                className={`type-caption rounded-full px-2 py-0.5 !font-semibold ${res.type === "FREE"
+                                  ? "bg-(--status-success-bg) text-(--status-success-text)"
+                                  : "bg-(--status-warning-bg) text-(--status-warning-text)"
                                   }`}
                               >
                                 {res.type}
@@ -402,115 +410,113 @@ export function LearningRoadmapTab({ targetRole }: LearningRoadmapTabProps = {})
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-primary/10 text-brand-primary">
                 <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
               </span>
-              <h3 className="font-display text-base font-bold text-primary">
+              <h3 className="type-card-title text-primary">
                 Plan settings
               </h3>
             </div>
-            <p className="mt-1 text-xs text-secondary">
+            <p className="type-caption mt-1 text-secondary">
               Adjust the pace to fit your schedule.
             </p>
 
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <label
-                  htmlFor="roadmap-duration"
-                  className="block text-[10px] font-semibold tracking-wide text-muted uppercase"
-                >
-                  Duration
-                </label>
-                <div className="relative">
-                  <select
-                    id="roadmap-duration"
-                    value={duration}
-                    onChange={(e) => setDuration(e.target.value)}
-                    className="w-full appearance-none rounded-xl border border-border-subtle bg-surface py-2 pr-7 pl-3 text-xs font-semibold text-primary focus:border-(--focus-indicator) focus:outline-none"
-                  >
-                    <option value="8 weeks">8 weeks</option>
-                    <option value="12 weeks">12 weeks</option>
-                    <option value="16 weeks">16 weeks</option>
-                  </select>
-                  <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
-                </div>
-              </div>
+              <Select
+                id="roadmap-duration"
+                label="Duration"
+                size="sm"
+                value={duration}
+                onChange={setDuration}
+                options={[
+                  { value: "8 weeks", label: "8 weeks" },
+                  { value: "12 weeks", label: "12 weeks" },
+                  { value: "16 weeks", label: "16 weeks" },
+                ]}
+              />
 
-              <div className="space-y-1">
-                <label
-                  htmlFor="roadmap-pace"
-                  className="block text-[10px] font-semibold tracking-wide text-muted uppercase"
-                >
-                  Weekly pace
-                </label>
-                <div className="relative">
-                  <select
-                    id="roadmap-pace"
-                    value={weeklyPace}
-                    onChange={(e) => setWeeklyPace(e.target.value)}
-                    className="w-full appearance-none rounded-xl border border-border-subtle bg-surface py-2 pr-7 pl-3 text-xs font-semibold text-primary focus:border-(--focus-indicator) focus:outline-none"
-                  >
-                    <option value="5 hours / week">5 hours / week</option>
-                    <option value="10 hours / week">10 hours / week</option>
-                    <option value="15 hours / week">15 hours / week</option>
-                  </select>
-                  <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
-                </div>
-              </div>
+              <Select
+                id="roadmap-pace"
+                label="Weekly pace"
+                size="sm"
+                value={weeklyPace}
+                onChange={setWeeklyPace}
+                options={[
+                  { value: "5 hours / week", label: "5 hours / week" },
+                  { value: "10 hours / week", label: "10 hours / week" },
+                  { value: "15 hours / week", label: "15 hours / week" },
+                ]}
+              />
             </div>
 
-            <p className="mt-3 text-[11px] text-muted">
+            <p className="type-caption mt-3 text-muted">
               AI baseline and your edits are kept separately. Changing pace does
               not reset topic progress.
             </p>
           </section>
 
           {/* Regenerate roadmap */}
-          <section className="rounded-2xl border border-border-subtle bg-surface p-5">
+          <Card className="p-5">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-(--status-warning-bg) text-(--status-warning)">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-status-warning-bg text-status-warning">
                 <RefreshCw className="h-4 w-4" aria-hidden="true" />
               </span>
-              <h3 className="font-display text-base font-bold text-primary">
+              <h3 className="type-card-title text-primary">
                 Regenerate roadmap
               </h3>
             </div>
-            <p className="mt-2 text-xs text-secondary">
+            <p className="type-caption mt-2 text-secondary">
               Create a proposed new version if your goals or target role have
               changed.
             </p>
-            <button
-              type="button"
-              className="mt-4 w-full rounded-xl border border-border-control bg-surface px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-surface-raised"
+            <Button
+              variant="secondary"
+              size="sm"
+              className="mt-4 w-full"
+              onClick={() => {
+                setPlanVersion("baseline");
+                setTopics((prev) =>
+                  prev.map((t) => ({ ...t, status: "NOT STARTED" })),
+                );
+              }}
             >
-              Preview changes
-            </button>
-          </section>
+              Reset to baseline
+            </Button>
+          </Card>
 
           {/* Suggested next topic */}
           {nextTopic && (
-            <section className="rounded-2xl border border-border-subtle bg-surface p-5">
+            <Card className="p-5">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-(--status-info-bg) text-(--status-info)">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-status-info-bg text-status-info">
                   <TrendingUp className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <h3 className="font-display text-base font-bold text-primary">
+                <h3 className="type-card-title text-primary">
                   Suggested next topic
                 </h3>
               </div>
-              <p className="mt-3 text-sm font-semibold text-primary">
+              <p className="type-body-sm mt-3 !font-semibold text-primary">
                 {nextTopic.title}
               </p>
-              <p className="mt-1 text-xs text-muted">
+              <p className="type-caption mt-1 text-muted">
                 First Not Started topic in the current plan.
               </p>
-              <span className="mt-3 inline-flex rounded-full border border-border-subtle bg-surface-raised px-2.5 py-0.5 text-[10px] font-semibold text-secondary">
+              <Badge
+                tone={
+                  nextTopic.status === "COMPLETED"
+                    ? "success"
+                    : nextTopic.status === "IN PROGRESS"
+                      ? "info"
+                      : "pending"
+                }
+                className="mt-3"
+              >
                 {nextTopic.status}
-              </span>
-            </section>
+              </Badge>
+            </Card>
           )}
         </aside>
       </div>
 
       {/* Bottom Note */}
-      <div className="rounded-xl border border-border-subtle bg-surface-raised px-4 py-3 text-xs text-secondary">
+      <div className="type-caption rounded-xl border border-border-subtle bg-surface-raised px-4 py-3 text-secondary">
         <strong className="text-primary">Progress is self-reported</strong> ·
         Topics change status only when you update them. Completion is not
         inferred from opening a resource.

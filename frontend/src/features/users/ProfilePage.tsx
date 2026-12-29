@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   Calendar,
   Info,
@@ -8,7 +8,7 @@ import {
   User,
 } from "lucide-react";
 
-import { usersApi } from "./usersApi.ts";
+import { usersApi, type UserProfileDTO } from "./usersApi.ts";
 
 interface ProfilePageProps {
   userName?: string;
@@ -18,15 +18,51 @@ interface ProfilePageProps {
 }
 
 export function ProfilePage({
-  userName = "Alok Raj Singh",
-  userEmail = "alokrajsngh@gmail.com",
+  userName = "",
+  userEmail = "",
   onProfileUpdated,
 }: ProfilePageProps = {}) {
+  const [profile, setProfile] = useState<UserProfileDTO | null>(null);
   const [fullName, setFullName] = useState(userName);
+  const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const email = userEmail;
+
+  useEffect(() => {
+    let cancelled = false;
+    usersApi
+      .getMe()
+      .then(({ user }) => {
+        if (cancelled) return;
+        setProfile(user);
+        setFullName(user.name);
+      })
+      .catch(() => {
+        // Fallback to props when offline or in isolated tests
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const email = profile?.email ?? userEmail;
+  const displayName = profile?.name ?? userName;
+  const createdAtLabel = profile?.createdAt
+    ? new Date(profile.createdAt).toLocaleDateString("en-US", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    })
+    : isLoading
+      ? "Loading..."
+      : "—";
+  const providersLabel = profile?.providers?.length
+    ? profile.providers.map((p) => (p === "google" ? "Google" : "Email")).join(" + ")
+    : "Email";
 
   const initials = fullName
     .trim()
@@ -81,7 +117,7 @@ export function ProfilePage({
           </div>
           <div>
             <h2 className="font-display text-lg font-bold text-primary">
-              {fullName || userName}
+              {fullName || displayName || "Your account"}
             </h2>
             <p className="text-xs text-secondary">Account profile</p>
             <span className="mt-1.5 inline-flex rounded-full border border-(--status-success-border)/30 bg-(--status-success-bg) px-2.5 py-0.5 text-[10px] font-semibold text-(--status-success-text)">
@@ -269,7 +305,19 @@ export function ProfilePage({
                   Account created
                 </p>
                 <p className="mt-0.5 font-semibold text-primary">
-                  12 March 2026
+                  {createdAtLabel}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3 py-3.5">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+              <div>
+                <p className="text-[10px] font-semibold tracking-wide text-muted uppercase">
+                  Sign-in method
+                </p>
+                <p className="mt-0.5 font-semibold text-primary">
+                  {providersLabel}
                 </p>
               </div>
             </div>

@@ -60,7 +60,7 @@ export function HeroSection() {
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <a
-              href="#get-started"
+              href="/analyses/new"
               className="inline-flex items-center gap-2 rounded-xl bg-brand-primary px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-95 dark:bg-brand-accent dark:text-ink"
             >
               Analyze Resume
@@ -68,7 +68,7 @@ export function HeroSection() {
             </a>
 
             <a
-              href="#features"
+              href="#how-it-works"
               className="inline-flex items-center justify-center rounded-xl border border-border-control bg-surface px-6 py-3 text-sm font-semibold text-primary transition-colors hover:bg-surface-raised"
             >
               See How It Works

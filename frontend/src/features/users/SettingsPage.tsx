@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { usersApi } from "./usersApi.ts";
+import { Alert, Button, Card, Modal } from "../../components/ui/index.ts";
 
 interface SettingsPageProps {
   onBackToDashboard?: () => void;
@@ -136,17 +137,7 @@ export function SettingsPage({ onAccountDeleted }: SettingsPageProps = {}) {
         </div>
 
         <form onSubmit={handlePasswordSubmit} className="mt-5 space-y-4">
-          {passwordMsg && (
-            <div
-              role={passwordMsg.type === "error" ? "alert" : "status"}
-              className={`rounded-xl border px-4 py-2.5 type-caption !font-medium ${passwordMsg.type === "error"
-                  ? "border-(--status-error-border)/30 bg-(--status-error-bg) text-(--status-error-text)"
-                  : "border-(--status-success-border)/30 bg-(--status-success-bg) text-(--status-success-text)"
-                }`}
-            >
-              {passwordMsg.text}
-            </div>
-          )}
+          {passwordMsg && <Alert tone={passwordMsg.type}>{passwordMsg.text}</Alert>}
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="space-y-1.5">
@@ -288,42 +279,6 @@ export function SettingsPage({ onAccountDeleted }: SettingsPageProps = {}) {
               System is the default. Your choice is saved across devices.
             </p>
           </section>
-
-          {/* Account Management */}
-          <section className="rounded-2xl border border-border-subtle bg-surface p-6">
-            <div className="flex items-start gap-3">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-(--status-error-bg) text-(--status-error)">
-                <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <div>
-                <h2 className="type-section-title text-primary">
-                  Account management
-                </h2>
-                <p className="type-caption text-secondary">
-                  Delete your account and associated access.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-4 rounded-xl border border-(--status-warning-border)/25 bg-(--status-warning-bg) p-4 type-caption text-(--status-warning-text)">
-              <p className="font-semibold">Before you delete</p>
-              <p className="mt-1 opacity-90">
-                You must re-authenticate and confirm the deletion. Your account
-                becomes inaccessible immediately; recovery is available for 30
-                days.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              className="mt-4 rounded-xl border border-(--status-error-border)/40 bg-surface px-4 py-2 type-caption !font-semibold text-(--status-error) transition-colors hover:bg-(--status-error-bg)"
-            >
-              Delete account
-            </button>
-            <p className="type-caption mt-2 text-muted">
-              Legal retention requirements may apply to some records.
-            </p>
-          </section>
         </div>
 
         {/* Right Column: Notifications */}
@@ -405,77 +360,63 @@ export function SettingsPage({ onAccountDeleted }: SettingsPageProps = {}) {
       </div>
 
       {/* Danger Zone: Delete Account */}
-      <section className="rounded-2xl border border-(--status-error-border)/40 bg-surface p-6">
+      <Card variant="danger">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-(--status-error-bg) text-(--status-error)">
               <AlertTriangle className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="type-section-heading text-primary">Delete account</h2>
+              <h2 className="type-section-title text-primary">Delete account</h2>
               <p className="type-caption mt-0.5 text-secondary">
                 Permanently delete your account, resumes, R2 files, analyses, and roadmaps.
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
+          <Button
+            variant="danger"
             disabled={isUpdatingPassword}
             onClick={() => {
               setDeleteError(null);
               setIsDeleteModalOpen(true);
             }}
-            className="rounded-xl border border-(--status-error-border)/50 bg-(--status-error-bg) px-4 py-2 text-sm font-semibold text-(--status-error-text) transition-opacity hover:opacity-90"
           >
             Delete account
-          </button>
+          </Button>
         </div>
-      </section>
+      </Card>
 
-      {isDeleteModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-account-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
-        >
-          <div className="w-full max-w-sm rounded-2xl border border-border-subtle bg-surface p-6 shadow-xl">
-            <h2 id="delete-account-title" className="font-display text-lg font-bold text-primary">
-              Delete your account?
-            </h2>
-            <p className="mt-1.5 text-sm text-secondary">
-              This action cannot be undone. All your resumes, analyses, and roadmaps will be
-              permanently removed.
-            </p>
-            {deleteError && (
-              <p role="alert" className="mt-3 text-xs font-medium text-(--status-error-text)">
-                {deleteError}
-              </p>
-            )}
-            <div className="mt-5 flex justify-end gap-2.5">
-              <button
-                type="button"
-                disabled={isDeletingAccount}
-                onClick={() => setIsDeleteModalOpen(false)}
-                className="rounded-xl border border-border-control bg-surface px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-raised disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={isDeletingAccount}
-                onClick={() => {
-                  void handleConfirmDeleteAccount();
-                }}
-                className="rounded-xl bg-(--status-error) px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
-              >
-                {isDeletingAccount ? "Deleting..." : "Confirm delete"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <Modal
+        isOpen={isDeleteModalOpen}
+        onClose={() => {
+          if (!isDeletingAccount) setIsDeleteModalOpen(false);
+        }}
+        title="Delete your account?"
+        description="This action cannot be undone. All your resumes, analyses, and roadmaps will be permanently removed."
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              disabled={isDeletingAccount}
+              onClick={() => setIsDeleteModalOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              isLoading={isDeletingAccount}
+              onClick={() => {
+                void handleConfirmDeleteAccount();
+              }}
+            >
+              {isDeletingAccount ? "Deleting..." : "Confirm delete"}
+            </Button>
+          </>
+        }
+      >
+        {deleteError && <Alert tone="error">{deleteError}</Alert>}
+      </Modal>
     </div>
   );
 }

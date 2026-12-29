@@ -18,12 +18,29 @@ import { ResetPasswordPage } from "./features/auth/ResetPasswordPage.tsx";
 import { DashboardPage } from "./features/dashboard/DashboardPage.tsx";
 import type { RecentAnalysisItem, RoadmapSummary, SummaryMetric } from "./features/dashboard/dashboardData.ts";
 import { LandingPage } from "./features/landing/LandingPage.tsx";
+import { AboutPage } from "./features/pages/AboutPage.tsx";
+import { ContactPage } from "./features/pages/ContactPage.tsx";
+import { NotFoundPage } from "./features/pages/NotFoundPage.tsx";
+import { PrivacyPolicyPage } from "./features/pages/PrivacyPolicyPage.tsx";
+import { SupportPage } from "./features/pages/SupportPage.tsx";
+import { TermsOfUsePage } from "./features/pages/TermsOfUsePage.tsx";
 import { RoadmapDetailPage } from "./features/roadmaps/RoadmapDetailPage.tsx";
 import { roadmapsApi, type RoadmapDTO, type TopicStatus } from "./features/roadmaps/roadmapsApi.ts";
 import { ProfilePage } from "./features/users/ProfilePage.tsx";
 import { SettingsPage } from "./features/users/SettingsPage.tsx";
 
-type AppView = "landing" | "signin" | "signup" | "reset-password" | WorkspaceRoute;
+type AppView =
+  | "landing"
+  | "about"
+  | "contact"
+  | "support"
+  | "privacy"
+  | "terms"
+  | "not-found"
+  | "signin"
+  | "signup"
+  | "reset-password"
+  | WorkspaceRoute;
 
 // Temporary dev bypass while designing Dashboard without backend auth/.env.
 // Set this to `false` once your backend .env and auth session are configured.
@@ -35,6 +52,12 @@ const BYPASS_PROTECTED_ROUTE =
 
 const VIEW_TO_PATH: Record<AppView, string> = {
   landing: "/",
+  about: "/about",
+  contact: "/contact",
+  support: "/support",
+  privacy: "/privacy",
+  terms: "/terms",
+  "not-found": "/404",
   signin: "/login",
   signup: "/signup",
   "reset-password": "/reset-password",
@@ -60,6 +83,12 @@ function isWorkspaceView(view: AppView): view is WorkspaceRoute {
 }
 
 function getViewFromPath(pathname: string): AppView {
+  if (pathname === "/") return "landing";
+  if (pathname === "/about") return "about";
+  if (pathname === "/contact") return "contact";
+  if (pathname === "/support") return "support";
+  if (pathname === "/privacy") return "privacy";
+  if (pathname === "/terms") return "terms";
   if (pathname === "/login") return "signin";
   if (pathname === "/signup") return "signup";
   if (pathname === "/reset-password") return "reset-password";
@@ -69,7 +98,7 @@ function getViewFromPath(pathname: string): AppView {
   if (pathname === "/roadmaps/react-developer") return "roadmap";
   if (pathname === "/profile") return "profile";
   if (pathname === "/settings") return "settings";
-  return "landing";
+  return "not-found";
 }
 
 function getWorkspaceBreadcrumbs(
@@ -423,6 +452,25 @@ function App() {
     );
   }
 
+  const renderPublicPage = () => {
+    switch (view) {
+      case "about":
+        return <AboutPage />;
+      case "contact":
+        return <ContactPage />;
+      case "support":
+        return <SupportPage />;
+      case "privacy":
+        return <PrivacyPolicyPage />;
+      case "terms":
+        return <TermsOfUsePage />;
+      case "not-found":
+        return <NotFoundPage />;
+      default:
+        return <LandingPage />;
+    }
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-primary">
       <Navbar
@@ -431,9 +479,7 @@ function App() {
         onGetStartedClick={() => navigate("signup")}
         onDashboardClick={() => navigate("dashboard")}
       />
-      <main className="w-full flex-1">
-        <LandingPage />
-      </main>
+      <main className="w-full flex-1">{renderPublicPage()}</main>
       <Footer />
       <ScrollToTopButton />
     </div>

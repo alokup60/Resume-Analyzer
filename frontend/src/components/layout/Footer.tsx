@@ -14,24 +14,24 @@ const DEFAULT_FOOTER_COLUMNS: readonly FooterColumn[] = [
   {
     heading: "Product",
     links: [
-      { label: "Features", href: "#features" },
-      { label: "How it works", href: "#how-it-works" },
-      { label: "About", href: "#about" },
+      { label: "Features", href: "/#features" },
+      { label: "How it works", href: "/#how-it-works" },
+      { label: "About", href: "/about" },
     ],
   },
   {
     heading: "Resources",
     links: [
-      { label: "FAQ", href: "#faq" },
-      { label: "Contact", href: "#contact" },
-      { label: "Support", href: "#support" },
+      { label: "FAQ", href: "/#faq" },
+      { label: "Contact", href: "/contact" },
+      { label: "Support", href: "/support" },
     ],
   },
   {
     heading: "Legal",
     links: [
-      { label: "Privacy policy", href: "#privacy" },
-      { label: "Terms of use", href: "#terms" },
+      { label: "Privacy policy", href: "/privacy" },
+      { label: "Terms of use", href: "/terms" },
     ],
   },
 ];

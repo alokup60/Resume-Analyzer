@@ -9,6 +9,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import type { RoadmapDTO, TopicStatus } from "./roadmapsApi.ts";
+import { RoleResourcesCard } from "./RoleResourcesCard.tsx";
 
 export interface RoadmapDetailPageProps {
   roadmap?: RoadmapDTO | null;
@@ -321,6 +322,8 @@ export function RoadmapDetailPage({
           ))}
         </div>
       )}
+
+      <RoleResourcesCard targetRole={roadmap.targetRole} />
     </div>
   );
 }

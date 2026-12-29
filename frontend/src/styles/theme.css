@@ -1,0 +1,100 @@
+/* Light and dark semantic theme tokens for Resume Analyzer (Blue + Mint + Status). */
+:root {
+  color-scheme: light;
+
+  --font-display-stack: "PP Mori", "Space Grotesk", ui-sans-serif, sans-serif;
+  --font-body-stack: "Inter Display", "Inter", ui-sans-serif, sans-serif;
+
+  /* Brand identity */
+  --brand-primary: #106ebe;
+  --brand-accent: #0ffcbe;
+  --brand-deep: #0b385b;
+  --ink-on-accent: #102a43;
+
+  /* Light theme surfaces */
+  --surface-canvas: #f6fafd;
+  --surface-default: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-subtle: #d9f8ef;
+
+  /* Light theme text */
+  --text-primary: #102a43;
+  --text-secondary: #42596b;
+  --text-muted: #526a7c;
+  --text-link: #106ebe;
+
+  /* Light theme boundaries and focus */
+  --border-subtle: #dce7ef;
+  --border-control: #718697;
+  --focus-indicator: #106ebe;
+
+  /* Semantic status (light theme) */
+  --status-success: #15803d;
+  --status-success-bg: #ecfdf3;
+  --status-success-text: #115e32;
+  --status-success-border: #15803d;
+
+  --status-warning: #b45309;
+  --status-warning-bg: #fffbeb;
+  --status-warning-text: #78350f;
+  --status-warning-border: #b45309;
+
+  --status-error: #c81e1e;
+  --status-error-bg: #fef2f2;
+  --status-error-text: #991b1b;
+  --status-error-border: #c81e1e;
+
+  --status-info: #0369a1;
+  --status-info-bg: #f0f9ff;
+  --status-info-text: #0c4a6e;
+  --status-info-border: #0369a1;
+
+  --status-pending: #5a6b7e;
+  --status-pending-bg: #f1f5f9;
+  --status-pending-text: #334155;
+  --status-pending-border: #5a6b7e;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --surface-canvas: #0b1724;
+  --surface-default: #122638;
+  --surface-raised: #1a3449;
+  --surface-subtle: #1a3449;
+
+  --text-primary: #f4f8fc;
+  --text-secondary: #c3d2e0;
+  --text-muted: #a5b7c7;
+  --text-link: #75c2ff;
+
+  --border-subtle: #233c54;
+  --border-control: #6f879a;
+  --focus-indicator: #75c2ff;
+
+  /* Semantic status (dark theme) */
+  --status-success: #34d399;
+  --status-success-bg: #0f2e22;
+  --status-success-text: #bbf7d0;
+  --status-success-border: #34d399;
+
+  --status-warning: #fbbf24;
+  --status-warning-bg: #2e220b;
+  --status-warning-text: #fde68a;
+  --status-warning-border: #fbbf24;
+
+  --status-error: #f87171;
+  --status-error-bg: #33151b;
+  --status-error-text: #fecaca;
+  --status-error-border: #f87171;
+
+  --status-info: #38bdf8;
+  --status-info-bg: #102b42;
+  --status-info-text: #bae6fd;
+  --status-info-border: #38bdf8;
+
+  --status-pending: #94a3b8;
+  --status-pending-bg: #1e293b;
+  --status-pending-text: #e2e8f0;
+  --status-pending-border: #94a3b8;
+}

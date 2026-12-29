@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { GoogleOAuthProvider } from "@react-oauth/google";
-import "./App.css";
 import { WorkspaceLayout, type WorkspaceRoute } from "./app/layouts/WorkspaceLayout.tsx";
 import type { BreadcrumbItem } from "./components/layout/Breadcrumb.tsx";
 import { Footer } from "./components/layout/Footer.tsx";
 import { Navbar } from "./components/layout/Navbar.tsx";
+import { CommandPalette, type CommandItem } from "./components/ui/index.ts";
 import { ScrollToTopButton } from "./components/layout/ScrollToTopButton.tsx";
 import {
   AnalysisHistoryPage,
@@ -471,17 +471,41 @@ function App() {
     }
   };
 
+  const commandItems: CommandItem[] = [
+    { id: "home", label: "Home", group: "Public", onSelect: () => navigate("landing") },
+    { id: "dashboard", label: "Dashboard", group: "Workspace", onSelect: () => navigate("dashboard") },
+    { id: "new-analysis", label: "New Analysis", group: "Workspace", onSelect: () => navigate("new-analysis") },
+    { id: "history", label: "Analysis History", group: "Workspace", onSelect: () => navigate("history") },
+    { id: "roadmap", label: "Learning Roadmap", group: "Workspace", onSelect: () => navigate("roadmap") },
+    { id: "profile", label: "Profile", group: "Account", onSelect: () => navigate("profile") },
+    { id: "settings", label: "Settings", group: "Account", onSelect: () => navigate("settings") },
+    { id: "about", label: "About", group: "Pages", onSelect: () => navigate("about") },
+    { id: "contact", label: "Contact", group: "Pages", onSelect: () => navigate("contact") },
+    { id: "support", label: "Support", group: "Pages", onSelect: () => navigate("support") },
+    { id: "privacy", label: "Privacy Policy", group: "Legal", onSelect: () => navigate("privacy") },
+    { id: "terms", label: "Terms of Use", group: "Legal", onSelect: () => navigate("terms") },
+  ];
+
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-primary">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-brand-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        Skip to main content
+      </a>
       <Navbar
         isAuthenticated={isAuthenticated}
         onSignInClick={() => navigate("signin")}
         onGetStartedClick={() => navigate("signup")}
         onDashboardClick={() => navigate("dashboard")}
       />
-      <main className="w-full flex-1">{renderPublicPage()}</main>
+      <main id="main-content" className="w-full flex-1">
+        {renderPublicPage()}
+      </main>
       <Footer />
       <ScrollToTopButton />
+      <CommandPalette items={commandItems} />
     </div>
   );
 }

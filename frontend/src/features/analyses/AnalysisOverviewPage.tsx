@@ -369,7 +369,7 @@ export function AnalysisOverviewPage({ record, onBack }: AnalysisOverviewPagePro
       ) : activeTab === "skills" ? (
         <SkillsGapTab skills={record.skills} onViewRoadmap={() => setActiveTab("roadmap")} />
       ) : (
-        <LearningRoadmapTab />
+        <LearningRoadmapTab targetRole={record.targetRole} />
       )}
     </div>
   );

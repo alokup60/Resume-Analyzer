@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
   ChevronDown,
@@ -7,6 +7,31 @@ import {
   SlidersHorizontal,
   TrendingUp,
 } from "lucide-react";
+import { apiRequest } from "../../services/api/apiClient.ts";
+
+interface RoleApiSkill {
+  name: string;
+  priority: "core" | "supporting";
+  keywords: string[];
+}
+
+interface RoleApiResource {
+  type: "docs" | "youtube" | "roadmap";
+  label: string;
+  url: string;
+}
+
+interface RoleApiItem {
+  id: string;
+  title: string;
+  summary: string;
+  skills: RoleApiSkill[];
+  resources?: RoleApiResource[];
+}
+
+export interface LearningRoadmapTabProps {
+  targetRole?: string;
+}
 
 type TopicStatus = "NOT STARTED" | "IN PROGRESS" | "COMPLETED";
 
@@ -63,7 +88,7 @@ const INITIAL_TOPICS: RoadmapTopic[] = [
 
 const TOTAL_TOPICS_COUNT = 12;
 
-export function LearningRoadmapTab() {
+export function LearningRoadmapTab({ targetRole }: LearningRoadmapTabProps = {}) {
   const [topics, setTopics] = useState<RoadmapTopic[]>(INITIAL_TOPICS);
   const [planVersion, setPlanVersion] = useState<"baseline" | "edits">(
     "baseline",
@@ -71,13 +96,57 @@ export function LearningRoadmapTab() {
   const [duration, setDuration] = useState("8 weeks");
   const [weeklyPace, setWeeklyPace] = useState("5 hours / week");
 
+  useEffect(() => {
+    if (!targetRole) return;
+    let cancelled = false;
+    apiRequest<{ roles: RoleApiItem[] }>(
+      `/target-roles?q=${encodeURIComponent(targetRole)}`,
+    )
+      .then((res) => {
+        if (cancelled) return;
+        const normalized = targetRole.trim().toLowerCase();
+        const role =
+          res.roles.find((r) => r.title.toLowerCase() === normalized) ??
+          res.roles[0];
+        if (!role || role.skills.length === 0) return;
+
+        const mapped: RoadmapTopic[] = role.skills.map((skill, idx) => ({
+          id: idx + 1,
+          title: skill.name,
+          stage:
+            skill.priority === "core"
+              ? `Stage 1 · ${role.title} core foundations`
+              : `Stage 2 · ${role.title} supporting skills`,
+          description: `Build practical proficiency in ${skill.name} (${skill.keywords.slice(0, 4).join(", ")}).`,
+          status: "NOT STARTED",
+          outcomes: [
+            `Understand core concepts of ${skill.name}`,
+            `Apply ${skill.name} in a real-world ${role.title} project`,
+          ],
+          resources: (role.resources ?? []).map((r) => ({
+            type: "FREE" as const,
+            label: r.label,
+          })),
+        }));
+        setTopics(mapped);
+      })
+      .catch(() => {
+        // Keep fallback topics when offline
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [targetRole]);
+
+  const totalTopicsCount = topics.length || TOTAL_TOPICS_COUNT;
+
   const stats = useMemo(() => {
     const completed = topics.filter((t) => t.status === "COMPLETED").length;
     const inProgress = topics.filter((t) => t.status === "IN PROGRESS").length;
-    const notStarted = TOTAL_TOPICS_COUNT - completed - inProgress;
-    const percent = Math.round((completed / TOTAL_TOPICS_COUNT) * 100);
+    const notStarted = Math.max(0, totalTopicsCount - completed - inProgress);
+    const percent = Math.round((completed / totalTopicsCount) * 100);
     return { completed, inProgress, notStarted, percent };
-  }, [topics]);
+  }, [topics, totalTopicsCount]);
 
   const nextTopic =
     topics.find((t) => t.status === "NOT STARTED") ?? topics[0];
@@ -100,22 +169,20 @@ export function LearningRoadmapTab() {
           <button
             type="button"
             onClick={() => setPlanVersion("baseline")}
-            className={`rounded-full border px-3 py-1 font-semibold transition-colors ${
-              planVersion === "baseline"
+            className={`rounded-full border px-3 py-1 font-semibold transition-colors ${planVersion === "baseline"
                 ? "border-(--status-warning-border)/40 bg-(--status-warning-bg) text-(--status-warning-text)"
                 : "border-border-subtle bg-surface text-secondary"
-            }`}
+              }`}
           >
             AI BASELINE
           </button>
           <button
             type="button"
             onClick={() => setPlanVersion("edits")}
-            className={`rounded-full border px-3 py-1 font-semibold transition-colors ${
-              planVersion === "edits"
+            className={`rounded-full border px-3 py-1 font-semibold transition-colors ${planVersion === "edits"
                 ? "border-brand-primary bg-brand-primary/10 text-brand-primary"
                 : "border-border-subtle bg-surface text-secondary"
-            }`}
+              }`}
           >
             YOUR EDITS
           </button>
@@ -169,7 +236,7 @@ export function LearningRoadmapTab() {
           <div className="grid grid-cols-4 gap-6 border-t border-border-subtle pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
             <div>
               <p className="font-display text-xl font-bold text-primary">
-                {TOTAL_TOPICS_COUNT}
+                {totalTopicsCount}
               </p>
               <p className="text-xs text-muted">Total topics</p>
             </div>
@@ -220,7 +287,7 @@ export function LearningRoadmapTab() {
                 Learning path
               </h2>
               <p className="text-xs text-secondary">
-                {TOTAL_TOPICS_COUNT} topics · organized into learning stages
+                {totalTopicsCount} topics · organized into learning stages
               </p>
             </div>
             <span className="rounded-full border border-border-subtle bg-surface px-3 py-1 text-[11px] font-semibold text-secondary">
@@ -237,9 +304,11 @@ export function LearningRoadmapTab() {
                 </span>
                 <div>
                   <h3 className="font-display text-sm font-bold text-primary">
-                    Stage 1 · React foundations
+                    {targetRole ? `Stage 1 · ${targetRole} foundations` : "Stage 1 · Core foundations"}
                   </h3>
-                  <p className="text-xs text-muted">Weeks 1–2 · 4 topics</p>
+                  <p className="text-xs text-muted">
+                    {duration} · {totalTopicsCount} topics
+                  </p>
                 </div>
               </div>
               <span className="rounded-full border border-border-subtle bg-surface-raised px-2.5 py-0.5 text-[10px] font-semibold text-secondary">
@@ -305,11 +374,10 @@ export function LearningRoadmapTab() {
                           {topic.resources.map((res) => (
                             <div key={res.label} className="flex items-center gap-2">
                               <span
-                                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                                  res.type === "FREE"
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${res.type === "FREE"
                                     ? "bg-(--status-success-bg) text-(--status-success-text)"
                                     : "bg-(--status-warning-bg) text-(--status-warning-text)"
-                                }`}
+                                  }`}
                               >
                                 {res.type}
                               </span>

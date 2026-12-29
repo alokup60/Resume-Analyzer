@@ -1,30 +1,31 @@
 # Frontend Current Status
 
-**Last documented checkpoint:** Full-stack MVP slice complete for landing, authentication (`VITE_BYPASS_AUTH=false`), workspace shell (`WorkspaceLayout`), live-wired `DashboardPage`, `NewAnalysisPage`, `AnalysisHistoryPage`, `AnalysisOverviewPage`, and `RoadmapDetailPage`, verified via ESLint, TypeScript, Vitest, and production builds across frontend and backend.
+**Last documented checkpoint:** Production MVP live on **$0/month free-tier stack** (`Cloudflare Pages` + `Render` + `MongoDB Atlas` + `Cloudflare R2` + `Turnstile` + `Google Gemini` + `Resend`). Active enhancements are developed on `dev` and merged to `master` to deploy.
 
 ## Implemented and verified
 
-- Existing `frontend/` directory retained with React + TypeScript + Vite + Tailwind CSS v4 + `lucide-react`.
-- pnpm workspace recognizes `@resume-analyzer/frontend` and `@resume-analyzer/backend`.
-- Prettier configuration, strict ESLint (`eslint . --max-warnings 0` + custom `no-unsafe-brand-colors` rule), TypeScript project references (`tsc -b`), Vitest + React Testing Library (`13` test files / `27` tests), and Playwright + `@axe-core/playwright` configuration are active.
-- Blue + Mint + semantic status tokens (`#106EBE`, `#0FFCBE`, `#0B385B`, etc.) and `useTheme` (`localStorage` persistence + dark mode) implemented.
-- Public landing page, navbar, footer, SEO metadata, and favicon implemented.
-- Authentication UI (`AuthModal`, email verification, password reset, Google OAuth, `ProtectedRoute`, and live `AuthUser` session propagation via `authApi.me()` / `AuthPage`) implemented (`VITE_BYPASS_AUTH=false` configured for live backend verification).
-- Workspace shell (`WorkspaceLayout.tsx` with `/` brand link), accessible `Breadcrumb.tsx`, collapsible desktop sidebar (`w-64`/`w-20`) + mobile drawer, and `DashboardPage.tsx` (loading skeleton, empty/error retry states, and live `/api/v1/analyses` + `/api/v1/roadmaps/active` hydration) implemented.
-- Guided `NewAnalysisPage` (`/analyses/new`), `AnalysisHistoryPage` (`/analyses`), `AnalysisOverviewPage` (`SkillsGapTab` + `LearningRoadmapTab`), and interactive `RoadmapDetailPage` (`/roadmaps/react-developer`) wired through `services/api/apiClient.ts` to Express endpoints.
-- Remaining account route scaffolds (`/profile`, `/settings`) wired in `App.tsx`.
+- **Workspace & Tooling:** pnpm monorepo (`@resume-analyzer/frontend`, `@resume-analyzer/backend`), Prettier, strict ESLint (`eslint . --max-warnings 0` + custom `no-unsafe-brand-colors` rule), TypeScript (`tsc -b`), Vitest + React Testing Library, and Playwright + `@axe-core/playwright`.
+- **Design System & Style Architecture:**
+  - `frontend/src/styles/tokens.css` (radii, shadows, transitions)
+  - `frontend/src/styles/theme.css` (Blue + Mint + semantic light/dark status tokens)
+  - `frontend/src/styles/typography.css` (`.type-hero` through `.type-micro` scale)
+  - `frontend/src/styles/components.css` (`.ui-card`, `.ui-focus-ring`, `.ui-input-surface`)
+  - Documented in `docs/frontend/design-system/rulebook.md`.
+- **Reusable Primitives & Accessibility:**
+  - `components/ui/`: `Button`, `Badge`, `Card`, `Alert`, `Modal` (Tab focus trap + focus restore + `Escape`), `CommandPalette` (`Ctrl+K` / `Cmd+K`).
+  - `components/forms/`: `Input`, custom theme-aware `Select` (`variant="default | pill"`, `size="xs | sm | md"`, closes on `scroll` / `resize` / `blur` / `Escape` / outside click).
+  - Skip-to-content link, `useTheme` (`Light` / `Dark` / `System` persisted across refresh), and `prefers-reduced-motion`-safe **GSAP + ScrollTrigger** reveals (`useGsapReveal.ts`).
+- **Public & Legal Pages:** Landing (`/`), About (`/about`), Contact (`/contact`), Support (`/support`), Privacy Policy (`/privacy`), Terms of Use (`/terms`), 404 Not Found, and `PageLoader`.
+- **Auth & Security:** `HttpOnly` `auth_token` + path-scoped `refresh_token` rotation (`SameSite=None; Secure` in production), Google OAuth, Cloudflare Turnstile (`siteverify`), IP rate limiting (`429`), and account lockout (`423`).
+- **Resumes, AI Analysis & Roadmaps:**
+  - Cloudflare R2 object storage with 5-minute pre-signed preview/download URLs and cascading delete.
+  - `pdf-parse` + `mammoth` text extraction and Google Gemini (`gemini-3.5-flash-lite`) structured evaluation.
+  - **12 target job profiles** in `backend/src/modules/target-roles/` with curated official **Docs**, **YouTube channels**, and **roadmap.sh** links rendered dynamically in `LearningRoadmapTab` and `RoleResourcesCard`.
+- **Account Management:** Live `ProfilePage` (`GET/PATCH /api/v1/users/me`) and `SettingsPage` (password change, appearance, notifications, single confirmed Delete Account flow).
 
-## Ready next
+## Deferred / future enhancements
 
-- Replace `ProfilePage` and `SettingsPage` scaffolds with live `users/` APIs and account management controls.
-- Plug cloud object storage (S3/R2) + PDF/DOCX text extraction library and live external LLM SDK behind `integrations/storage/` and `integrations/ai/` adapters when deploying to production.
-
-## Not yet implemented
-
-- Dedicated `users/` backend endpoints and interactive profile/settings forms.
-- Presigned S3/R2 upload URLs and async background job queue (`jobs/resume/`, `jobs/analysis/`).
-- Redux Toolkit server-cache slices beyond lightweight React state and shared `apiClient.ts`.
-
-## Deferred
-
-- Docker and WSL installation/configuration are deferred by explicit project decision. This does not block frontend work.
+- Custom domain (`app.` / `api.`) to move off cross-site `SameSite=None` cookies and verify custom Resend sender.
+- Redis-backed rate limiting and async background job queue (`jobs/resume/`, `jobs/analysis/`) when scaling beyond a single instance.
+- Route-level code splitting (`React.lazy`) to shrink the main JS chunk below 500 kB.
+- Docker and WSL setup (deferred by explicit project decision).
